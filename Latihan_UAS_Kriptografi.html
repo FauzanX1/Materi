@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CryptoVault — Latihan UAS Kriptografi (Materi 1–9)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080d18;
+    --bg-elev: #0f172a;
+    --bg-card: rgba(15, 23, 42, 0.84);
+    --bg-soft: rgba(30, 41, 59, 0.58);
+    --border: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(56, 189, 248, 0.35);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent: #38bdf8;
+    --accent-2: #34d399;
+    --accent-3: #f59e0b;
+    --danger: #fb7185;
+    --purple: #a78bfa;
+    --shadow: 0 18px 45px rgba(2, 6, 23, 0.55);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font-sans: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --bg-elev: #ffffff;
+    --bg-card: rgba(255, 255, 255, 0.94);
+    --bg-soft: #f8fafc;
+    --border: rgba(15, 23, 42, 0.12);
+    --border-strong: rgba(2, 132, 199, 0.45);
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --accent: #0284c7;
+    --accent-2: #059669;
+    --accent-3: #d97706;
+    --danger: #e11d48;
+    --purple: #7c3aed;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 88% 0%, rgba(52, 211, 153, 0.11), transparent 55%);
+    background-attachment: fixed;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(8, 13, 24, 0.8);
+    border-bottom: 1px solid var(--border);
+  }
+  [data-theme="light"] .topbar { background: rgba(255, 255, 255, 0.86); }
+
+  .topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 16px;
+    color: #06101f;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .brand span {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  /* Sprint Timer Widget */
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 999px;
+  }
+  .timer-display {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent-2);
+    min-width: 56px;
+    text-align: center;
+  }
+  .timer-display.warn { color: var(--accent-3); }
+  .timer-display.done { color: var(--danger); }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s ease;
+    user-select: none;
+  }
+  .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-xs { padding: 4px 9px; font-size: 11.5px; border-radius: 999px; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0ea5e9);
+    color: #061224;
+    border: none;
+    font-weight: 700;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-success {
+    background: linear-gradient(135deg, var(--accent-2), #10b981);
+    color: #041d15;
+    border: none;
+    font-weight: 700;
+  }
+  .btn-amber {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: var(--accent-3);
+  }
+  .btn-danger {
+    background: rgba(251, 113, 133, 0.14);
+    border-color: rgba(251, 113, 133, 0.35);
+    color: var(--danger);
+  }
+
+  /* Container */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 22px 20px 64px;
+  }
+
+  /* Stats Strip */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 820px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .stat-value { font-size: 22px; font-weight: 800; font-family: var(--font-mono); letter-spacing: -0.02em; }
+  .stat-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* Tabs */
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 22px;
+    scrollbar-width: thin;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(52, 211, 153, 0.15));
+    color: var(--text);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+  }
+
+  .panel { display: none; animation: fadeIn 0.24s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards & Layout */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .card-sub { font-size: 13px; color: var(--text-muted); }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text-muted);
+  }
+  .pill.cyan { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: var(--accent); }
+  .pill.green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); color: var(--accent-2); }
+  .pill.amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); color: var(--accent-3); }
+  .pill.purple { background: rgba(167, 139, 250, 0.15); border-color: rgba(167, 139, 250, 0.35); color: var(--purple); }
+  .pill.red { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.35); color: var(--danger); }
+
+  /* Inputs */
+  .input, .select {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input:focus, .select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+  }
+  .input-mono { font-family: var(--font-mono); letter-spacing: 0.06em; font-weight: 600; }
+
+  /* Filter chips */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+  .chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .chip.active { background: var(--accent); color: #051324; border-color: var(--accent); font-weight: 700; }
+
+  /* Study Grid */
+  .materi-list { display: flex; flex-direction: column; gap: 12px; }
+  .materi-item {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-card);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .materi-item.mastered { border-color: rgba(52, 211, 153, 0.45); }
+  .materi-head {
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .materi-head:hover { background: var(--bg-soft); }
+  .materi-head-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .materi-num {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center;
+    font-family: var(--font-mono); font-weight: 800; font-size: 13px;
+    background: rgba(56, 189, 248, 0.14); color: var(--accent);
+    flex-shrink: 0;
+  }
+  .materi-item.mastered .materi-num { background: rgba(52, 211, 153, 0.18); color: var(--accent-2); }
+  .materi-body {
+    display: none;
+    padding: 0 18px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .materi-item.open .materi-body { display: block; padding-top: 14px; }
+  .materi-body ul { padding-left: 20px; margin: 8px 0; }
+  .materi-body li { margin-bottom: 6px; color: var(--text); }
+  .materi-body code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .callout {
+    margin-top: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 3px solid var(--accent-3);
+    font-size: 13px;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin-top: 10px; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--bg-soft); font-weight: 700; color: var(--accent); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Quiz */
+  .progress-bar {
+    width: 100%; height: 8px; border-radius: 999px;
+    background: var(--bg-soft); overflow: hidden; margin-bottom: 16px;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.3s ease;
+  }
+  .q-text { font-size: 17px; font-weight: 700; line-height: 1.5; margin: 12px 0 18px; }
+  .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.16s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-key {
+    width: 26px; height: 26px; border-radius: 8px;
+    display: grid; place-items: center;
+    font-family: var(--font-mono); font-weight: 700; font-size: 12px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .opt-btn.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+  .opt-btn.correct { border-color: var(--accent-2); background: rgba(52, 211, 153, 0.16); }
+  .opt-btn.correct .opt-key { background: var(--accent-2); color: #052016; border-color: var(--accent-2); }
+  .opt-btn.wrong { border-color: var(--danger); background: rgba(251, 113, 133, 0.15); }
+  .opt-btn.wrong .opt-key { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  .explain-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(56, 189, 248, 0.08);
+    font-size: 13.5px;
+    display: none;
+  }
+  .explain-box.show { display: block; animation: fadeIn 0.2s ease; }
+
+  /* Alphabet Cheat Bar */
+  .alpha-bar {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 4px;
+    margin: 12px 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+  @media (max-width: 720px) { .alpha-bar { grid-template-columns: repeat(7, 1fr); } }
+  .alpha-cell {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 3px;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .alpha-top { font-weight: 800; color: var(--accent); display: block; }
+  .alpha-idx { font-size: 10px; color: var(--text-dim); display: block; }
+  .alpha-bot { font-weight: 800; color: var(--accent-2); display: block; border-top: 1px dashed var(--border); margin-top: 2px; padding-top: 2px; }
+
+  /* Cipher Arena */
+  .problem-box {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(167, 139, 250, 0.08));
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .cipher-text-big {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    word-break: break-all;
+    margin: 8px 0;
+  }
+  .step-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .step-tile {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    min-width: 56px;
+  }
+  .rail-grid {
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .rail-row { display: flex; gap: 3px; margin-bottom: 4px; align-items: center; }
+  .rail-lbl { width: 54px; font-size: 11px; color: var(--text-muted); flex-shrink: 0; font-weight: 700; }
+  .rail-cell {
+    width: 26px; height: 26px; border-radius: 6px;
+    display: grid; place-items: center;
+    font-weight: 700; flex-shrink: 0;
+  }
+  .rail-cell.empty { color: var(--text-dim); opacity: 0.25; }
+  .rail-cell.r0 { background: rgba(56, 189, 248, 0.22); color: var(--accent); }
+  .rail-cell.r1 { background: rgba(52, 211, 153, 0.22); color: var(--accent-2); }
+  .rail-cell.r2 { background: rgba(245, 158, 11, 0.22); color: var(--accent-3); }
+  .rail-cell.r3 { background: rgba(167, 139, 250, 0.22); color: var(--purple); }
+
+  /* Flashcards */
+  .fc-stage { perspective: 1200px; max-width: 680px; margin: 18px auto; }
+  .fc-card {
+    position: relative;
+    width: 100%;
+    min-height: 270px;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  .fc-card.flipped { transform: rotateY(180deg); }
+  .fc-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .fc-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(14, 116, 144, 0.22));
+    border-color: var(--accent-2);
+  }
+  [data-theme="light"] .fc-back {
+    background: linear-gradient(145deg, #ffffff, #ecfdf5);
+  }
+  .fc-q { font-size: 20px; font-weight: 800; line-height: 1.4; }
+  .fc-a { font-size: 16px; font-weight: 600; line-height: 1.6; color: var(--text); }
+  .fc-hint { position: absolute; bottom: 14px; font-size: 12px; color: var(--text-dim); }
+
+  /* Lab Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+  .output-box {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    border: 1px dashed var(--border-strong);
+    color: var(--accent-2);
+    word-break: break-all;
+    min-height: 52px;
+  }
+
+  .grade-banner {
+    text-align: center;
+    padding: 26px 20px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(52, 211, 153, 0.14));
+    border: 1px solid var(--border-strong);
+  }
+  .grade-letter {
+    font-size: 56px;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    line-height: 1;
+    margin: 8px 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mt-12 { margin-top: 12px; }
+  .mb-10 { margin-bottom: 10px; }
+  .small-muted { font-size: 12.5px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">0x</div>
+      <div>
+        <h1>CryptoVault — UAS Kriptografi</h1>
+        <span>Materi 1–9 • UPNVY • Sprint 15–30 Menit</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="timer-box" title="Timer Sprint Belajar 15 atau 30 Menit">
+        <span style="font-size:13px;">⏱️</span>
+        <span class="timer-display" id="timerDisplay">15:00</span>
+        <button class="btn btn-xs" onclick="setSprint(15)">15m</button>
+        <button class="btn btn-xs" onclick="setSprint(30)">30m</button>
+        <button class="btn btn-xs btn-primary" id="timerToggleBtn" onclick="toggleTimer()">Mulai</button>
+        <button class="btn btn-xs" onclick="resetTimer()">↺</button>
+      </div>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ Terang</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Live Progress Strip -->
+  <section class="stats-strip">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Materi Dikuasai</div>
+        <div class="stat-value" id="statMateri">0/9</div>
+      </div>
+      <span class="stat-badge">Materi 1–9</span>
+    </div>
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Akurasi Teori</div>
+        <div class="stat-value" id="statQuiz">0%</div>
+      </div>
+      <span class="stat-badge" id="statQuizCount">0 soal</span>
+    </div>
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Cipher Dipecahkan</div>
+        <div class="stat-value" id="statCipher">0</div>
+      </div>
+      <span class="stat-badge">Streak <span id="statStreak">0</span>🔥</span>
+    </div>
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Flashcard Hafal</div>
+        <div class="stat-value" id="statFlash">0/32</div>
+      </div>
+      <span class="stat-badge">Kilat</span>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('sprint', this)">⚡ Draf Sprint (1–9)</button>
+    <button class="tab-btn" onclick="switchTab('quiz', this)">🧠 Bank Soal Teori (45)</button>
+    <button class="tab-btn" onclick="switchTab('arena', this)">🔐 Arena Enkripsi & Dekripsi</button>
+    <button class="tab-btn" onclick="switchTab('flash', this)">🃏 Flashcard Kilat (32)</button>
+    <button class="tab-btn" onclick="switchTab('lab', this)">🛠️ Lab & Kalkulator</button>
+  </nav>
+
+  <!-- ==================== TAB 1: DRAF SPRINT ==================== -->
+  <section id="panel-sprint" class="panel active">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Peta Belajar Cepat 15–30 Menit</div>
+          <div class="card-sub">Klik tiap materi untuk buka rangkuman padat, lalu centang jika sudah paham. Prioritaskan <b>Materi 5–9 (Pasca-UTS)</b> & <b>4 Cipher Klasik</b>.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-xs" onclick="expandAllMateri(true)">Buka Semua</button>
+          <button class="btn btn-xs" onclick="expandAllMateri(false)">Tutup Semua</button>
+        </div>
+      </div>
+      <input type="text" id="materiSearch" class="input mb-10" placeholder="🔍 Cari istilah cepat... (misal: DES, ECB, OFB, LSB, MD5, Al-Kindi, Playfair, A5, GOST, kolisi)" oninput="renderMateriList()" />
+      <div class="materi-list" id="materiList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🔥 Tabel Perbandingan Paling Sering Jadi Jebakan UAS</div>
+          <div class="card-sub">Hafalkan 3 tabel inti ini untuk mengamankan banyak soal teori sekaligus.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Algoritma</th><th>Jenis</th><th>Ukuran Blok / Unit</th><th>Kunci Efektif</th><th>Putaran / Struktur</th><th>Fakta Kunci</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>RC4</b></td><td>Stream</td><td>Per <b>byte</b></td><td>Variabel (pad 256B)</td><td>KSA + PRGA, array S[0..255]</td><td>Ron Rivest (1987), ARCFOUR, dilarang TLS 2015</td></tr>
+            <tr><td><b>A5 (A5/1, A5/2)</b></td><td>Stream</td><td>Frame <b>228 bit</b> / 4,6 ms</td><td><b>64 bit</b></td><td>3 LFSR (19 + 22 + 23 bit)</td><td>GSM Eropa, clock <i>majority bit</i> (bit 8, 10, 10)</td></tr>
+            <tr><td><b>DES (DEA)</b></td><td>Block</td><td><b>64 bit</b></td><td><b>56 bit</b> (64 − 8 paritas)</td><td>IP → <b>16 putaran</b> → IP⁻¹</td><td>IBM/Lucifer (Horst Feistel), 3DES: E–D–E</td></tr>
+            <tr><td><b>AES (Rijndael)</b></td><td>Block</td><td><b>128 bit</b> (state 4×4B)</td><td>128 / 192 / 256 bit</td><td><b>10 / 12 / 14 putaran</b></td><td>Final round <b>tanpa MixColumns</b>; orientasi byte</td></tr>
+            <tr><td><b>GOST</b></td><td>Block</td><td><b>64 bit</b></td><td><b>256 bit</b> (8 × 32 bit)</td><td><b>32 putaran</b> (25–32 dibalik)</td><td>Uni Soviet (1970), geser sirkuler 11-bit</td></tr>
+            <tr><td><b>MD5</b></td><td>Hash</td><td>Blok <b>512 bit</b></td><td>Tanpa kunci</td><td>Digest <b>128 bit</b>, 4 putaran</td><td>Ron Rivest, 4 buffer (A–D), kolisi Dobbertin 1996</td></tr>
+            <tr><td><b>SHA-1</b></td><td>Hash</td><td>Blok <b>512 bit</b></td><td>Tanpa kunci</td><td>Digest <b>160 bit</b>, 80 putaran</td><td>NIST/NSA, 5 buffer (A–E), kolisi Wang dkk. 2005</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap" style="margin-top:14px;">
+        <table>
+          <thead>
+            <tr><th>Aspek</th><th>Kriptografi</th><th>Steganografi</th><th>Watermarking</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Yang Disembunyikan</b></td><td><b>Isi (content)</b> pesan</td><td><b>Keberadaan (existence)</b> pesan</td><td>Identitas pemilik / <b>copyright</b></td></tr>
+            <tr><td><b>Kecurigaan</b></td><td>Mencurigakan (<i>conspicuous</i>)</td><td>Tidak mencurigakan (<i>inconspicuous</i>)</td><td>Tidak merusak kualitas media</td></tr>
+            <tr><td><b>Syarat Utama</b></td><td>Algoritma & kunci kuat</td><td>Sulit dideteksi & <b>kapasitas besar</b></td><td><b>Sulit dihapus (robust)</b></td></tr>
+            <tr><td><b>Komunikasi & Media</b></td><td>Umum</td><td><b>Point-to-point</b>; cover <i>meaningless</i></td><td><b>One-to-many</b>; cover justru diproteksi</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: BANK SOAL TEORI ==================== -->
+  <section id="panel-quiz" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Bank Soal Teori UAS (Materi 1–9)</div>
+          <div class="card-sub">Pilih mode <b>Latihan</b> (langsung ada pembahasan) atau <b>Simulasi UAS</b> (20 soal acak + nilai huruf UPNVY).</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnModeLatihan" onclick="startQuizMode('practice')">📘 Mode Latihan</button>
+          <button class="btn btn-amber" id="btnModeExam" onclick="startQuizMode('exam')">🎓 Simulasi UAS (20 Soal)</button>
+          <button class="btn btn-danger" id="btnRetryWrong" style="display:none;" onclick="startQuizMode('wrong')">🔁 Ulangi Salah (<span id="wrongCount">0</span>)</button>
+        </div>
+      </div>
+
+      <div id="quizFilterRow" class="chip-row"></div>
+
+      <div id="quizBody">
+        <div class="row-between mb-10">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="pill cyan" id="qCounter">Soal 1 / 45</span>
+            <span class="pill purple" id="qTag">Materi 1</span>
+            <span class="pill amber" id="examTimerPill" style="display:none;">⏱️ 20:00</span>
+          </div>
+          <span class="small-muted" id="qScoreLive">Skor: 0</span>
+        </div>
+
+        <div class="progress-bar"><div class="progress-fill" id="qProgress"></div></div>
+
+        <div class="q-text" id="qText"></div>
+        <div class="options-grid" id="qOptions"></div>
+
+        <div class="explain-box" id="qExplain"></div>
+
+        <div class="row-between mt-12">
+          <button class="btn" onclick="prevQuestion()">← Sebelumnya</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" id="btnNextQ" onclick="nextQuestion()">Berikutnya →</button>
+            <button class="btn btn-success" id="btnFinishExam" style="display:none;" onclick="finishExam()">✅ Selesaikan Simulasi</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quizResult" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: ARENA ENKRIPSI & DEKRIPSI ==================== -->
+  <section id="panel-arena" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Arena Enkripsi & Dekripsi (Pola Soal UTS/Quiz)</div>
+          <div class="card-sub">Latihan tak terbatas: <b>Caesar</b>, <b>Atbash (A=Z dibalik)</b>, <b>Rail Fence</b>, <b>Vigenère</b>, dan <b>Super-Enkripsi</b> — lengkap dengan visualisasi langkah!</div>
+        </div>
+        <button class="btn btn-xs" onclick="toggleCheatTable()">📋 Toggle Tabel A–Z & Atbash</button>
+      </div>
+
+      <!-- Toggleable Cheat Table -->
+      <div id="cheatTableWrap">
+        <div class="small-muted">Baris atas = <b>A–M (0–12)</b> • Baris bawah = <b>Z–N (25–13)</b> → pasangan vertikal adalah <b>Atbash (A↔Z)</b>!</div>
+        <div class="alpha-bar" id="alphaBar"></div>
+      </div>
+
+      <!-- Cipher & Difficulty Controls -->
+      <div class="chip-row" id="cipherChips">
+        <button class="chip active" onclick="setArenaCipher('mix', this)">🎲 Campuran UAS</button>
+        <button class="chip" onclick="setArenaCipher('caesar', this)">Caesar Cipher</button>
+        <button class="chip" onclick="setArenaCipher('atbash', this)">Atbash (A=Z Dibalik)</button>
+        <button class="chip" onclick="setArenaCipher('railfence', this)">Rail Fence</button>
+        <button class="chip" onclick="setArenaCipher('vigenere', this)">Vigenère</button>
+        <button class="chip" onclick="setArenaCipher('super', this)">⚡ Super-Enkripsi</button>
+      </div>
+
+      <div class="row-between mb-10">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="small-muted">Operasi:</span>
+          <select id="arenaOp" class="select" style="width:auto; padding:6px 10px;" onchange="generateArenaProblem()">
+            <option value="both">Acak (Enkripsi / Dekripsi)</option>
+            <option value="enc">Hanya Enkripsi</option>
+            <option value="dec">Hanya Dekripsi</option>
+          </select>
+          <span class="small-muted">Level:</span>
+          <select id="arenaDiff" class="select" style="width:auto; padding:6px 10px;" onchange="generateArenaProblem()">
+            <option value="easy">Mudah (5–7 huruf)</option>
+            <option value="medium" selected>Sedang (8–11 huruf)</option>
+            <option value="hard">Tantangan UAS (12–16 huruf)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="generateArenaProblem()">🎲 Soal Baru</button>
+      </div>
+
+      <!-- Problem Display -->
+      <div class="problem-box">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
+          <span class="pill cyan" id="arenaBadgeAlgo">CAESAR CIPHER</span>
+          <span class="pill amber" id="arenaBadgeOp">ENKRIPSI</span>
+          <span class="pill purple" id="arenaBadgeKey">Kunci k = 3</span>
+        </div>
+        <div class="small-muted" id="arenaPromptLabel">Enkripsikan plainteks berikut (spasi diabaikan):</div>
+        <div class="cipher-text-big" id="arenaInputText">KRIPTOGRAFI</div>
+        <div class="small-muted" id="arenaFormulaHint">Rumus: C = (P + k) mod 26</div>
+      </div>
+
+      <!-- Answer Input -->
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="text" id="arenaAnswer" class="input input-mono" style="flex:1; min-width:220px; text-transform:uppercase;" placeholder="Ketik jawabanmu di sini (huruf besar/kecil bebas)..." onkeydown="if(event.key==='Enter') checkArenaAnswer()" />
+        <button class="btn btn-success" onclick="checkArenaAnswer()">✅ Cek Jawaban</button>
+        <button class="btn" onclick="revealArenaSolution()">👁️ Lihat Langkah</button>
+      </div>
+
+      <div id="arenaFeedback" class="explain-box"></div>
+      <div id="arenaSteps"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: FLASHCARD KILAT ==================== -->
+  <section id="panel-flash" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Flashcard Hafalan Kilat (5 Menit Sebelum Ujian)</div>
+          <div class="card-sub">Klik kartu atau tekan <code>Spasi</code> untuk balik kartu. Gunakan <code>←</code> / <code>→</code> untuk berpindah.</div>
+        </div>
+        <button class="btn btn-xs" onclick="shuffleFlashcards()">🔀 Acak Urutan</button>
+      </div>
+
+      <div class="chip-row" id="fcChips">
+        <button class="chip active" onclick="filterFlash('all', this)">Semua (32)</button>
+        <button class="chip" onclick="filterFlash('angka', this)">Angka & Spesifikasi</button>
+        <button class="chip" onclick="filterFlash('tokoh', this)">Tokoh & Sejarah</button>
+        <button class="chip" onclick="filterFlash('konsep', this)">Konsep & Pembeda</button>
+        <button class="chip" onclick="filterFlash('serangan', this)">Serangan & Keamanan</button>
+      </div>
+
+      <div class="row-between">
+        <span class="pill cyan" id="fcCounter">Kartu 1 / 32</span>
+        <span class="pill green" id="fcCat">Konsep</span>
+      </div>
+
+      <div class="fc-stage">
+        <div class="fc-card" id="fcCard" onclick="flipFlashcard()">
+          <div class="fc-face fc-front">
+            <div class="fc-q" id="fcFront">Pertanyaan</div>
+            <div class="fc-hint">Klik kartu untuk melihat jawaban</div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="fc-a" id="fcBack">Jawaban</div>
+            <div class="fc-hint">Klik lagi untuk kembali</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-between" style="max-width:680px; margin:0 auto;">
+        <button class="btn" onclick="moveFlash(-1)">← Sebelumnya</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-danger" onclick="markFlash(false)">↺ Belum Hafal</button>
+          <button class="btn btn-success" onclick="markFlash(true)">✓ Sudah Hafal</button>
+        </div>
+        <button class="btn" onclick="moveFlash(1)">Berikutnya →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: LAB & KALKULATOR ==================== -->
+  <section id="panel-lab" class="panel">
+    <div class="grid-2">
+      <!-- Cipher Playground -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🛠️ Verifikator 4 Cipher Klasik</div>
+            <div class="card-sub">Cek hitungan manualmu secara instan + lihat grid Rail Fence.</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="grid-2" style="gap:10px;">
+            <div>
+              <label class="small-muted">Algoritma</label>
+              <select id="labAlgo" class="select" onchange="runLab()">
+                <option value="caesar">Caesar Cipher</option>
+                <option value="atbash">Atbash (A=Z Dibalik)</option>
+                <option value="railfence">Rail Fence Cipher</option>
+                <option value="vigenere">Vigenère Cipher</option>
+              </select>
+            </div>
+            <div>
+              <label class="small-muted">Mode</label>
+              <select id="labMode" class="select" onchange="runLab()">
+                <option value="enc">Enkripsi</option>
+                <option value="dec">Dekripsi</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="small-muted">Teks Masukan (A–Z)</label>
+            <input type="text" id="labText" class="input input-mono" value="KRIPTOGRAFI UPNVY" oninput="runLab()" />
+          </div>
+          <div id="labKeyWrap">
+            <label class="small-muted" id="labKeyLabel">Kunci (angka pergeseran k)</label>
+            <input type="text" id="labKey" class="input input-mono" value="3" oninput="runLab()" />
+          </div>
+          <div>
+            <label class="small-muted">Hasil Output</label>
+            <div class="output-box" id="labOutput"></div>
+          </div>
+          <div id="labVisual"></div>
+        </div>
+      </div>
+
+      <!-- Bitwise XOR & LSB Calculator -->
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚡ Kalkulator XOR & Biner ↔ Hex (Materi 5 & 6)</div>
+              <div class="card-sub">Uji operasi bit XOR dan konversi blok 4-bit ke Hex.</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <label class="small-muted">Bit Plainteks (P)</label>
+              <input type="text" id="xorP" class="input input-mono" value="1010 0010 0011" oninput="runXorLab()" />
+            </div>
+            <div>
+              <label class="small-muted">Bit Kunci (K)</label>
+              <input type="text" id="xorK" class="input input-mono" value="1011 1011 1011" oninput="runXorLab()" />
+            </div>
+            <div class="output-box" id="xorOut" style="font-size:14px;"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🖼️ Kalkulator Kapasitas LSB Steganografi (Materi 9)</div>
+              <div class="card-sub">Rumus: (Lebar × Tinggi × 3 byte RGB) ÷ 8 bit/byte.</div>
+            </div>
+          </div>
+          <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+            <div>
+              <label class="small-muted">Lebar Citra (px)</label>
+              <input type="number" id="lsbW" class="input input-mono" value="256" min="1" oninput="runLsbLab()" />
+            </div>
+            <div>
+              <label class="small-muted">Tinggi Citra (px)</label>
+              <input type="number" id="lsbH" class="input input-mono" value="256" min="1" oninput="runLsbLab()" />
+            </div>
+          </div>
+          <div class="output-box" id="lsbOut" style="font-size:14px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ==================== DATA: MATERI 1–9 ====================
+const MATERI_DATA = [
+  {
+    id: 1, tag: "Pra-UTS", title: "Pengantar Kriptografi",
+    summary: [
+      "<b>Etimologi:</b> Yunani <code>kryptós</code> (secret/hidden) + <code>graphein</code> (writing) = <i>secret writing</i>.",
+      "<b>Definisi Baru (Schneier, 1996):</b> Ilmu & seni menjaga keamanan pesan (<i>art and science to keep message secure</i>).",
+      "<b>Notasi:</b> Enkripsi <code>E_K(P) = C</code>, Dekripsi <code>D_K(C) = P</code>, syarat wajib <code>D_K(E_K(P)) = P</code>.",
+      "<b>Cipher vs Kode:</b> Cipher = fungsi matematis; Kode = buku kode (<i>codebook / lookup table</i>).",
+      "<b>Restricted vs Modern:</b> Algoritma <i>restricted</i> merahasiakan algoritmanya (tidak cocok lagi). Modern: <b>algoritma publik, kunci rahasia</b>.",
+      "<b>4 Komponen Cryptosystem:</b> Algoritma kriptografi, plainteks, cipherteks, dan kunci.",
+      "<b>Kriptologi = Kriptografi + Kriptanalisis:</b> Persamaan: sama-sama menerjemahkan cipherteks → plainteks. Perbedaan: kriptografer punya legitimasi; kriptanalis bekerja tanpa kunci & tanpa legitimasi.",
+      "<b>4 Layanan Kriptografi:</b> (1) <i>Confidentiality</i> (kerahasiaan), (2) <i>Data Integrity</i> (keutuhan), (3) <i>Authentication</i> (user & data origin), (4) <i>Non-repudiation</i> (anti-penyangkalan).",
+      "<b>Simetri vs Nirsimetri:</b> Simetri (K_enc = K_dec: DES, AES/Rijndael, Blowfish, IDEA, GOST, A5, Serpent, RC2/4/5) vs Nirsimetri/Kunci-Publik (K_pub ≠ K_priv, analogi kotak surat: RSA, ElGamal, Rabin, Diffie-Hellman, DSA).",
+      "<b>Aplikasi:</b> <i>Data encryption on motion</i> (transmisi: HP, PIN ATM, e-commerce, Pay TV) vs <i>at rest</i> (penyimpanan: file teks, gambar, basisdata)."
+    ],
+    tip: "Hafalkan 4 layanan kriptografi & contoh algoritma simetri vs nirsimetri — sangat sering keluar di pilihan ganda!"
+  },
+  {
+    id: 2, tag: "Pra-UTS", title: "Sejarah & Serangan Kriptografi",
+    summary: [
+      "<b>Sejarah:</b> Mesir (<i>hieroglyph</i> 4000 th lalu), Tentara Sparta 400 SM (<b>Scytale</b> = pita papyrus + silinder), David Kahn <i>The Codebreakers</i> (4 kelompok: Militer, Korp diplomatik, Diarist, Lovers), keagamaan (<code>666</code>), Queen Mary of Scotland (dipecahkan <b>Thomas Phelippes</b>), PD II <b>Enigma</b> (Nazi Jerman, dipecahkan Sekutu).",
+      "<b>Al-Kindi (Abad IX):</b> Ilmuwan Arab penulis <i>Risalah fi Istikhraj al-Mu'amma</i>, penemu <b>analisis frekuensi</b> dari perulangan huruf Al-Quran.",
+      "<b>3 Metode Penyadapan:</b> <i>Wiretapping</i> (kabel/hardware), <i>Electromagnetic eavesdropping</i> (wireless/radio/microwave), <i>Acoustic eavesdropping</i> (gelombang suara).",
+      "<b>Exhaustive / Brute Force Attack:</b> Coba semua kemungkinan kunci. Misal 8 karakter (10 angka + 26 besar + 26 kecil = 62) → <code>62⁸</code>. Kunci 128-bit butuh <code>5,4 × 10²⁴ tahun</code> (10⁶/detik). Solusi: kunci panjang & sulit ditebak.",
+      "<b>Analytical Attack:</b> Analisis kelemahan matematis algoritma → <b>lebih cepat</b> dari exhaustive. Solusi: persamaan matematis kompleks.",
+      "<b>3 Kriteria Computationally Secure:</b> (1) Persamaan matematis terlalu kompleks untuk analitik, (2) Biaya pecahkan > nilai informasi, (3) Waktu pecahkan > masa berlaku kerahasiaan informasi."
+    ],
+    tip: "Bedakan Exhaustive (trial & error semua kunci) vs Analytical (pecahkan persamaan matematis, lebih cepat)."
+  },
+  {
+    id: 3, tag: "Klasik • Hitungan", title: "Algoritma Kriptografi Klasik (Substitusi & Transposisi)",
+    summary: [
+      "<b>Ciri Klasik:</b> Berbasis karakter (A–Z), pena & kertas, termasuk <b>kunci simetris</b>. Terdiri dari <b>Substitusi</b> & <b>Transposisi (Permutasi)</b>.",
+      "<b>4 Jenis Substitusi:</b> (1) <b>Monoalphabetic</b> (1-ke-1: Caesar, Atbash), (2) <b>Homophonic</b> (enkripsi 1-ke-banyak, dekripsi 1-ke-1; sembunyikan statistik, misal E = 13% → 13 homofon), (3) <b>Polyalphabetic</b> (tiap huruf kunci beda: Vigenère), (4) <b>Polygram</b> (blok huruf → blok huruf agar distribusi <i>flat</i>: Playfair).",
+      "<b>Caesar Cipher:</b> Default Julius Caesar <code>k = 3</code>. Rumus <code>c = (p + k) mod 26</code>, dekripsi <code>p = (c - k) mod 26</code>. ASCII: <code>mod 256</code>. <b>ROT13</b> (<code>k = 13</code>) bersifat involusi: <code>ROT13(ROT13(x)) = x</code>. Lemah: cuma 26 kunci.",
+      "<b>Atbash Cipher (A=Z dibalik):</b> <code>c = 25 - p</code> (A↔Z, B↔Y, ..., M↔N). Enkripsi dan dekripsi sama persis!",
+      "<b>Transposisi:</b> <b>Scytale</b> (tulis baris per k huruf, baca vertikal; jika tidak penuh wajib tambah padding <code>Z</code>), <b>Rail Fence</b> (tulis zig-zag pada k rail, baca horizontal per baris), <b>Route Cipher</b> (6 pola: Orthogonal, Diagonal, Spiral, Crab Spiral, Orthogonal Boustrophedon, Diagonal Boustrophedon).",
+      "<b>Super-Enkripsi:</b> Gabungan Substitusi + Transposisi (misal Caesar + Scytale/Rail Fence). Urutan dekripsi dibalik!"
+    ],
+    tip: "Untuk soal enkripsi/dekripsi, selalu tulis tabel A–M (atas) dan Z–N (bawah) — langsung membantu Caesar, Atbash, dan Vigenère!"
+  },
+  {
+    id: 4, tag: "Klasik • Hitungan", title: "Vigenère, Playfair, Affine & One-Time Pad (OTP)",
+    summary: [
+      "<b>Vigenère Cipher:</b> Dipublikasikan <b>Blaise de Vigenère (1586)</b>, pertama digambarkan <b>Giovan Batista Belaso (1553)</b>, dipakai Tentara Konfederasi, dipecahkan <b>Babbage & Kasiski</b>. Menggunakan Bujursangkar Vigenère: <code>c_i = (p_i + k_i) mod 26</code>, kunci diulang periodik. Huruf plainteks sama tak selalu jadi cipherteks sama.",
+      "<b>3 Varian Vigenère:</b> (1) <i>Full Vigenère</i> (baris permutasi acak), (2) <i>Auto-Key</i> (kunci pendek disambung plainteks), (3) <i>Running-Key</i> (kunci dari teks panjang bermakna, misal UUD 1945).",
+      "<b>Playfair Cipher:</b> Sir Charles Wheatstone / Baron Lyon Playfair (1854). Polygram (bigram/pasangan huruf), matriks <code>5×5</code> tanpa <b>J</b> (ganti I). Pasangan kembar disisipi <b>Z</b>, ganjil tambah <b>Z</b> di akhir. Masih bisa dipecahkan lewat frekuensi bigram (TH, HE).",
+      "<b>Affine Cipher:</b> <code>C ≡ mP + b (mod n)</code>, syarat <code>PBB(m, n) = 1</code> (relatif prima). Dekripsi: <code>P ≡ m⁻¹(C - b) mod n</code>. Caesar = Affine dengan <code>m = 1</code>.",
+      "<b>One-Time Pad (OTP):</b> Major Joseph Mauborgne (1917). Panjang kunci = panjang pesan, acak, sekali pakai lalu dihancurkan. Secara teori <b>unbreakable</b> (dekripsi bisa hasilkan banyak plainteks bermakna). Kelemahan: distribusi & penyimpanan kunci, butuh saluran aman kedua yang lambat & mahal."
+    ],
+    tip: "Sering ditanya: mengapa OTP tidak banyak dipakai di praktek padahal sempurna aman? Jawab: panjang kunci = pesan & masalah distribusi saluran aman kedua!"
+  },
+  {
+    id: 5, tag: "Pasca-UTS • Prioritas", title: "Kriptografi Modern, XOR, Stream Cipher & LFSR",
+    summary: [
+      "<b>Kriptografi Modern:</b> Beroperasi dalam <b>mode bit</b> (biner), tetap memakai ide substitusi & transposisi namun jauh lebih rumit. Operasi paling banyak dipakai: <b>XOR (⊕)</b> = penjumlahan modulo 2.",
+      "<b>Hukum XOR:</b> <code>a ⊕ a = 0</code>, komutatif, asosiatif. Enkripsi <code>C = P ⊕ K</code>, Dekripsi <code>P = C ⊕ K</code>.",
+      "<b>Padding bits:</b> Bit tambahan jika blok terakhir kurang → ukuran plainteks hasil dekripsi bisa lebih besar dari semula.",
+      "<b>2 Kategori:</b> <b>Stream Cipher</b> (bit/byte per bit/byte dengan <i>keystream</i>; Vernam Cipher = adopsi OTP ke bit) & <b>Block Cipher</b> (blok per blok, misal 64-bit).",
+      "<b>3 Kasus Keystream Generator:</b> (1) Semua 0 → <code>C = P</code> (tak berarti), (2) Berulang periodik → seperti XOR sederhana (lemah), (3) Benar-benar acak → seperti OTP (<i>unbreakable</i>).",
+      "<b>LFSR (Linear Feedback Shift Register):</b> Register geser n-bit + fungsi umpan balik XOR. Periode maksimum = <code>2ⁿ − 1</code> (inisialisasi tidak boleh semua 0).",
+      "<b>3 Serangan Stream Cipher:</b> (1) <b>Known-plaintext:</b> <code>P ⊕ C = K</code>, (2) <b>Keystream reuse (ciphertext-only):</b> <code>C₁ ⊕ C₂ = P₁ ⊕ P₂</code>, (3) <b>Flip-bit attack:</b> balik 1 bit cipherteks → ubah tepat 1 bit plainteks tanpa perlu tahu kunci!",
+      "<b>Aplikasi Stream Cipher:</b> Transmisi kontinu (antar komputer, suara GSM) karena error 1 bit tidak merambat."
+    ],
+    tip: "Ingat rumus 3 serangan Stream Cipher: Known-plaintext (P⊕C=K), Keystream reuse (C1⊕C2=P1⊕P2), dan Flip-bit!"
+  },
+  {
+    id: 6, tag: "Pasca-UTS • Prioritas", title: "Block Cipher & 4 Mode Operasi (ECB, CBC, CFB, OFB)",
+    summary: [
+      "<b>ECB (Electronic Code Book):</b> <code>C_i = E_K(P_i)</code>. Independen → cocok akses acak (<b>basisdata</b>), error 1 bit hanya di 1 blok. <b>Kelemahan:</b> blok plainteks sama → cipherteks sama (rentan statistik & manipulasi buang blok seperti 'lima satu juta' → 'satu juta').",
+      "<b>CBC (Cipher Block Chaining):</b> <code>C_i = E_K(P_i ⊕ C_{i-1})</code>, butuh <b>IV (C₀)</b>. Blok plainteks sama → cipherteks beda! <b>Penjalaran error:</b> saat enkripsi, error 1 bit P_i merambat ke semua blok berikutnya; saat dekripsi, error 1 bit C_i merusak blok P_i dan 1 bit yang sama di P_{i+1}.",
+      "<b>CFB (Cipher Feedback):</b> Mengatasi CBC saat blok belum lengkap pada komunikasi data. Mengenkripsi unit lebih kecil dari blok (misal <b>CFB 8-bit</b> = 1 karakter) dengan <i>shift register</i> (antrian) → block cipher bekerja seperti stream cipher. Error merambat saat enkripsi.",
+      "<b>OFB (Output Feedback):</b> Mirip CFB, tetapi umpan balik ke antrian diambil dari <b>hasil enkripsi antrian</b> (bukan cipherteks C_i). <b>Keunggulan:</b> tidak ada penjalaran error (1 bit salah → 1 bit salah) → cocok transmisi analog terdigitasi (<b>suara & video</b>)."
+    ],
+    tip: "Pola soal klasik: Akses acak database → ECB | Blok sama jadi beda (butuh IV) → CBC | Blok belum lengkap/karakter → CFB | Suara/video tanpa penjalaran error → OFB!"
+  },
+  {
+    id: 7, tag: "Pasca-UTS • Prioritas", title: "Implementasi Modern: RC4, A5, DES, 3DES, AES & GOST",
+    summary: [
+      "<b>RC4 (Stream):</b> Ron Rivest (1987), nama non-resmi <b>ARCFOUR</b> (bocor 1994). Proses per <b>byte</b>, larik S[0..255] + indeks i, j. 2 tahap: <b>KSA</b> & <b>PRGA</b>. Dipakai di SSL, WEP, WPA; <b>dilarang di TLS sejak Feb 2015</b>. Cocok citra & field database (ukuran C = P).",
+      "<b>A5 (Stream):</b> Enkripsi suara seluler <b>GSM</b> (buatan Perancis; A5/1 kuat di Eropa, A5/2 ekspor lebih lemah). Frame <b>228 bit</b> tiap 4,6 ms, kunci <b>64 bit</b>. Terdiri dari <b>3 LFSR: 19 + 22 + 23 = 64 bit</b> (clock bit: 8, 10, 10). Register di-clock jika middle bit = <b>majority bit</b> (1 jika ≥2 bernilai 1).",
+      "<b>DES (Block):</b> IBM (1972) dari <b>Lucifer</b> (Horst Feistel), nama algoritma <b>DEA</b>. Blok <b>64 bit</b>, kunci eksternal 64 bit (<b>efektif 56 bit</b>, 8 bit paritas). Tahap: <code>IP → 16 putaran → IP⁻¹</code>. Varian: Double DES & <b>Triple DES (3DES)</b> (Enkripsi E–D–E, Dekripsi D–E–D).",
+      "<b>AES / Rijndael (Block):</b> Lomba <b>NIST</b> pengganti DES (terpilih Okt 2000, ditetapkan Nov 2001). Berorientasi <b>byte</b>, matriks state <code>4×4</code> = 128 bit. Varian: <b>AES-128 (10)</b>, <b>AES-192 (12)</b>, <b>AES-256 (14 putaran)</b>. Urutan: Initial <code>AddRoundKey</code> → (Nr-1)×(<code>SubBytes, ShiftRows, MixColumns, AddRoundKey</code>) → Final round <b>tanpa MixColumns</b>!",
+      "<b>GOST (Block):</b> <i>GOsudarstvenny STandard</i> (Uni Soviet, 1970) alternatif DES. Blok <b>64 bit</b>, kunci <b>256 bit</b> (8×32 bit: K₁..K₈), <b>32 putaran</b> (1–24 berulang K₁..K₈; 25–32 dibalik K₈..K₁), geser sirkuler 11-bit."
+    ],
+    tip: "Jebakan favorit: Final round AES TIDAK punya MixColumns! Kunci efektif DES = 56 bit (bukan 64 bit)! Putaran GOST 25–32 kuncinya dibalik (K8→K1)!"
+  },
+  {
+    id: 8, tag: "Pasca-UTS • Prioritas", title: "Algoritma Fungsi Hash (MD5 & SHA)",
+    summary: [
+      "<b>Fungsi Hash:</b> Mengompresi pesan sembarang M menjadi <i>message digest</i> h berukuran <b>tetap (fixed)</b>, bersifat <b>satu arah (irreversible)</b>, dan <b>tanpa kunci</b> (bukan enkripsi!). Nama lain: <i>cryptographic checksum</i>, <b>MIC</b>, <b>MDC</b>.",
+      "<b>3 Sifat Keamanan:</b> (1) <b>Collision resistance</b> (sukar cari a≠b dgn H(a)=H(b)), (2) <b>Preimage resistance</b> (dari y, sukar cari a dgn H(a)=y), (3) <b>Second preimage resistance</b> (dari a & y=H(a), sukar cari b≠a dgn H(b)=y).",
+      "<b>Kolisi (Collision):</b> 2 input berbeda menghasilkan hash sama → tanda fungsi hash tidak aman.",
+      "<b>3 Aplikasi:</b> Menjaga integritas pesan (ubah 1 bit → hash berubah drastis), menghemat waktu pengiriman verifikasi arsip, menormalkan panjang data (password di basisdata).",
+      "<b>4 Langkah MD5 & SHA-1:</b> (1) <i>Padding bits</i> (<code>1000...0</code> hingga panjang ≡ <b>448 mod 512</b>), (2) Tambah <b>64 bit</b> panjang pesan semula (jadi kelipatan 512 bit), (3) Inisialisasi buffer, (4) Olah blok 512-bit.",
+      "<b>MD5:</b> Ron Rivest (perbaikan MD4), digest <b>128 bit</b> (4 buffer 32-bit: A, B, C, D), <b>4 putaran</b>, kolisi oleh <b>Dobbertin (1996)</b>.",
+      "<b>SHA:</b> NIST/NSA berbasis MD4 (dipakai bersama DSS). <b>SHA-1:</b> digest <b>160 bit</b> (5 buffer A–E), <b>80 putaran</b>, kolisi penuh oleh <b>Wang dkk. (2005)</b>. <b>SHA-2:</b> SHA-224/256 (blok 512, 64 putaran) & SHA-384/512 (blok 1024, 80 putaran). <b>SHA-3 (Keccak):</b> digest sembarang."
+    ],
+    tip: "Ingat perbedaan MD5 vs SHA-1: 128 bit vs 160 bit | 4 buffer (A–D) vs 5 buffer (A–E) | 4 putaran vs 80 putaran!"
+  },
+  {
+    id: 9, tag: "Pasca-UTS • Prioritas", title: "Steganografi & Watermarking",
+    summary: [
+      "<b>Prisoner's Problem:</b> Alice & Bob diawasi sipir Fred. Kriptografi bikin Fred curiga; Steganografi menyembunyikan keberadaan pesan di pesan normal.",
+      "<b>Etimologi & Sejarah:</b> <code>steganos</code> = tulisan tersembunyi (<i>covered writing</i>). Sejarah: kepala budak (<b>Herodotus, 440 SM</b>), <i>invisible ink</i> (sari buah, susu, cuka → dipanaskan).",
+      "<b>4 Properti:</b> <i>Embedded message / hiddentext</i>, <i>Cover-object / covertext</i>, <i>Stego-object / stegotext</i>, <i>Stego-key</i>.",
+      "<b>3 Kriteria Bagus:</b> <b>Imperceptible</b> (tak terpersepsi), <b>Fidelity</b> (mutu cover tak jauh berubah), <b>Recovery</b> (bisa diekstrak kembali). <i>Robustness</i> tidak terlalu utama di steganografi.",
+      "<b>Metode LSB (Spatial Domain):</b> Mengganti bit paling kanan (LSB) tiap byte (perubahan ±1 dari 256 tak terlihat mata). Kapasitas citra 24-bit = <code>(W × H × 3) / 8 byte</code>. Diperkuat dengan <b>PRNG</b> + seed (<i>stego-key</i>).",
+      "<b>Steganalisis:</b> Subjektif/visual (<b>Enhanced LSB</b>) & Statistik (uji <b>chi-square</b>, <b>RS-analysis</b>).",
+      "<b>Watermarking:</b> Melindungi <i>copyright</i> & keaslian (Paper watermarking: Fabriano Italia Abad 13; Digital watermarking). <b>Fragile</b> (rusak jika diubah → integritas / <i>tamper proofing</i>, domain spasial) vs <b>Robust</b> (tahan kompresi/crop/resize → <i>copyright</i>, domain frekuensi/transform seperti <b>DCT</b>).",
+      "<b>6 Aplikasi Watermarking:</b> <i>Ownership identification, Proof of ownership, Content authentication, Transaction tracking/fingerprinting, Copy/piracy control, Broadcast monitoring</i>."
+    ],
+    tip: "Hafalkan beda Steganografi vs Watermarking (point-to-point vs one-to-many; large capacity vs hard to remove) dan Fragile vs Robust watermarking!"
+  }
+];
+
+// ==================== DATA: 45 SOAL TEORI UAS ====================
+const QUIZ_BANK = [
+  // Materi 1 (5 soal)
+  { m: 1, q: "Menurut definisi baru oleh Bruce Schneier (1996), kriptografi didefinisikan sebagai...", opts: ["Ilmu menyembunyikan keberadaan pesan di dalam media gambar", "Ilmu dan seni untuk menjaga keamanan pesan (art and science to keep message secure)", "Proses pengubahan plainteks memakai buku kode (codebook)", "Algoritma rahasia untuk memampatkan data menjadi ukuran tetap"], ans: 1, exp: "Slide 10 Materi 1: Definisi baru menurut Schneier (1996) adalah ilmu dan seni untuk menjaga keamanan pesan (tidak hanya kerahasiaan/enkripsi, tapi juga integritas, otentikasi, dan anti-penyangkalan)." },
+  { m: 1, q: "Apa perbedaan utama antara kriptografer dan kriptanalis?", opts: ["Kriptografer hanya melakukan enkripsi, kriptanalis hanya melakukan dekripsi", "Kriptografer menggunakan algoritma simetri, kriptanalis menggunakan nirsimetri", "Kriptografer bekerja atas legitimasi pengirim/penerima, sedangkan kriptanalis bekerja tanpa legitimasi dan tanpa kunci", "Kriptografer memakai komputer, kriptanalis memakai pena dan kertas"], ans: 2, exp: "Slide 34 Materi 1: Persamaannya sama-sama menerjemahkan cipherteks ke plainteks; perbedaannya kriptografer bekerja atas legitimasi pengirim/penerima, sedangkan kriptanalis tanpa legitimasi." },
+  { m: 1, q: "Layanan kriptografi yang mencegah pengirim menyangkal telah mengirim pesan atau penerima menyangkal telah menerima pesan disebut...", opts: ["Confidentiality", "Data Integrity", "Authentication", "Non-repudiation (Anti-penyangkalan)"], ans: 3, exp: "Slide 46 Materi 1: Anti-penyangkalan (non-repudiation) mencegah entitas yang berkomunikasi melakukan penyangkalan." },
+  { m: 1, q: "Manakah di bawah ini yang SELURUHNYA merupakan contoh algoritma kriptografi kunci-nirsimetri (kunci-publik)?", opts: ["DES, AES, Blowfish, RC4", "RSA, ElGamal, Diffie-Hellman, DSA", "RSA, DES, GOST, A5", "IDEA, Serpent, RC5, Rabin"], ans: 1, exp: "Slide 42 Materi 1: Contoh algoritma nirsimetri adalah RSA, ElGamal, Rabin, Diffie-Hellman Key Exchange, dan DSA." },
+  { m: 1, q: "Manakah pernyataan yang BENAR mengenai prinsip kriptografi modern terkait kerahasiaan algoritma?", opts: ["Algoritma harus bersifat restricted (dirahasiakan) agar aman", "Kunci bersifat publik, sedangkan algoritma bersifat rahasia", "Kunci bersifat rahasia (secret), sedangkan algoritma kriptografi tidak rahasia (public)", "Baik kunci maupun algoritma harus disimpan di buku kode"], ans: 2, exp: "Slide 28 Materi 1: Algoritma restricted tidak cocok lagi saat ini; kriptografi modern membuat kunci bersifat rahasia (secret) dan algoritmanya publik." },
+
+  // Materi 2 (5 soal)
+  { m: 2, q: "Teknik analisis frekuensi untuk memecahkan cipherteks berdasarkan frekuensi kemunculan huruf pertama kali dikemukakan pada abad ke-9 oleh...", opts: ["Julius Caesar", "Al-Kindi", "Blaise de Vigenère", "Thomas Phelippes"], ans: 1, exp: "Slide 10–11 Materi 2: Ilmuwan Arab Al-Kindi (Abad IX) menulis Risalah fi Istikhraj al-Mu'amma dan menemukan teknik analisis frekuensi dari Al-Quran." },
+  { m: 2, q: "Alat kriptografi klasik berupa pita panjang daun papyrus yang dililitkan pada silinder kayu oleh tentara Sparta (400 SM) adalah...", opts: ["Enigma", "Caesar Wheel", "Scytale", "Playfair Square"], ans: 2, exp: "Slide 3–4 Materi 2: Tentara Sparta menggunakan scytale (pita papyrus + silinder kayu dengan diameter tertentu sebagai kunci)." },
+  { m: 2, q: "Metode penyadapan data yang dilakukan dengan mencegat transmisi pada saluran nirkabel (radio atau microwave) disebut...", opts: ["Wiretapping", "Electromagnetic eavesdropping", "Acoustic eavesdropping", "Flip-bit attack"], ans: 1, exp: "Slide 15 Materi 2: Electromagnetic eavesdropping mencegat data lewat saluran wireless (radio, microwave), sedangkan wiretapping pada saluran kabel." },
+  { m: 2, q: "Mengapa Analytical Attack umumnya lebih cepat menemukan kunci dibanding Exhaustive (Brute Force) Attack?", opts: ["Karena mencoba seluruh kemungkinan kunci dengan komputer super", "Karena menganalisis kelemahan matematis algoritma untuk mengurangi ruang kemungkinan kunci", "Karena menyadap gelombang suara pengguna saat mengetik kunci", "Karena langsung menebak password default dari sistem"], ans: 1, exp: "Slide 22–23 Materi 2: Analytical attack tidak mencoba semua kunci, melainkan memecahkan persamaan matematika / kelemahan algoritma sehingga biasanya lebih cepat." },
+  { m: 2, q: "Berikut ini yang BUKAN termasuk tiga kriteria algoritma aman secara komputasi (computationally secure) adalah...", opts: ["Persamaan matematis sangat kompleks sehingga tidak bisa dipecahkan secara analitik", "Biaya memecahkan cipherteks melampaui nilai informasinya", "Waktu memecahkan cipherteks melampaui lama kerahasiaan informasinya", "Algoritma kriptografinya dirahasiakan dari publik (restricted)"], ans: 3, exp: "Slide 24 Materi 2: Tiga kriteria computationally secure adalah kompleksitas matematis, biaya > nilai informasi, dan waktu > masa kerahasiaan informasi." },
+
+  // Materi 3 (5 soal)
+  { m: 3, q: "Pada sistem operasi Unix, fungsi ROT13 adalah Caesar Cipher dengan pergeseran k = 13. Keunikan ROT13 adalah...", opts: ["Hanya bisa mengenkripsi angka 0–9", "Enkripsi dua kali menghasilkan pesan semula sehingga dekripsi = enkripsi dengan ROT13", "Menggunakan kunci berbeda untuk setiap huruf", "Mengubah posisi huruf secara zig-zag"], ans: 1, exp: "Slide 15–16 Materi 3: ROT13(ROT13(x)) = ROT26(x) = x, sehingga dekripsi cukup mengenkripsi kembali dengan ROT13." },
+  { m: 3, q: "Jenis cipher substitusi yang memetakan satu huruf plainteks ke beberapa kemungkinan simbol cipherteks (one-to-many) untuk menyembunyikan statistik frekuensi disebut...", opts: ["Monoalphabetic cipher", "Homophonic substitution cipher", "Polyalphabetic cipher", "Transposition cipher"], ans: 1, exp: "Slide 20–23 Materi 3: Cipher substitusi homofonik memetakan satu-ke-banyak pada enkripsi (dan satu-ke-satu saat dekripsi), misal huruf E diberi 13 homofon." },
+  { m: 3, q: "Pada cipher transposisi Scytale, apa yang harus dilakukan jika susunan huruf pada baris terakhir tidak penuh?", opts: ["Dibiarkan kosong begitu saja", "Menghapus huruf-huruf pada baris terakhir", "Menambahkan huruf dummy (misalnya Z) sebagai padding hingga penuh", "Menggeser semua huruf sejauh k = 3"], ans: 2, exp: "Slide 33–36 Materi 3: Jika susunan tidak penuh, hasil dekripsi akan salah/kacau, sehingga harus ditambahkan padding (misalnya huruf Z) supaya penuh, lalu Z di akhir diabaikan saat dekripsi." },
+  { m: 3, q: "Pada Route Cipher, pola pembacaan pesan dimulai dari titik tengah (center point) membentuk spiral dari dalam ke luar disebut...", opts: ["Spiral", "Crab Spiral", "Diagonal Boustrophedon", "Orthogonal"], ans: 1, exp: "Slide 44 Materi 3: Spiral = dari luar ke dalam; Crab Spiral = dari titik tengah (dalam ke luar)." },
+  { m: 3, q: "Menggabungkan algoritma cipher substitusi dengan algoritma cipher transposisi (misalnya Caesar + Rail Fence) disebut...", opts: ["Homophonic cipher", "Polygram cipher", "Super-enkripsi", "Hash chaining"], ans: 2, exp: "Slide 51 Materi 3: Super-enkripsi adalah penggabungan cipher substitusi dengan cipher transposisi." },
+
+  // Materi 4 (5 soal)
+  { m: 4, q: "Varian Vigenère Cipher di mana kunci yang lebih pendek dari plainteks disambung dengan plainteks itu sendiri disebut...", opts: ["Full Vigenère Cipher", "Auto-Key Vigenère Cipher", "Running-Key Vigenère Cipher", "One-Time Pad"], ans: 1, exp: "Slide 15 Materi 4: Auto-Key Vigenère menyambung kunci pendek dengan plainteks semula hingga panjangnya sama dengan plainteks." },
+  { m: 4, q: "Pada Playfair Cipher, matriks kunci berukuran 5×5 memuat 25 huruf abjad dengan menghilangkan satu huruf, yaitu...", opts: ["Huruf Z (diganti X)", "Huruf Q (diganti K)", "Huruf J (diganti I)", "Huruf X (diganti Z)"], ans: 2, exp: "Slide 19 & 21 Materi 4: Playfair Cipher menggunakan bujursangkar 5×5 tanpa huruf J; bila ada J pada plainteks, diganti dengan I." },
+  { m: 4, q: "Pada Affine Cipher C ≡ mP + b (mod n), syarat matematis agar cipherteks dapat didekripsi kembali adalah...", opts: ["m harus bilangan genap", "m harus relatif prima dengan n, yaitu PBB(m, n) = 1", "b harus lebih besar dari m", "m harus selalu bernilai 1"], ans: 1, exp: "Slide 28–29 Materi 4: m harus relatif prima dengan ukuran alfabet n (PBB(m,n) = 1) agar memiliki invers m⁻¹ (mod n)." },
+  { m: 4, q: "Mengapa One-Time Pad (OTP) secara teoritis disebut algoritma yang sempurna aman (unbreakable)?", opts: ["Karena menggunakan 32 putaran seperti GOST", "Karena panjang kunci 128-bit tidak bisa di-brute-force", "Karena kunci benar-benar acak sepanjang pesan dan sekali pakai, sehingga dekripsi dengan kunci berbeda dapat menghasilkan banyak plainteks bermakna", "Karena menggunakan fungsi hash satu arah"], ans: 2, exp: "Slide 38–39 Materi 4: Pada OTP, cipherteks HOJKOREGHP bisa didekripsi jadi ONETIMEPAD, SALMONEGGS, atau GREENFIELD tergantung kuncinya — kriptanalis tak bisa memastikan mana yang benar." },
+  { m: 4, q: "Kelemahan utama One-Time Pad (OTP) dalam praktik nyata adalah...", opts: ["Sangat mudah dipecahkan dengan analisis frekuensi", "Masalah penyimpanan & distribusi kunci karena panjang kunci = panjang pesan dan butuh saluran aman kedua", "Hanya bisa dipakai untuk enkripsi gambar", "Memerlukan matriks 5×5 tanpa huruf J"], ans: 1, exp: "Slide 40–41 Materi 4: Panjang kunci = panjang pesan membuat OTP hanya cocok untuk pesan kecil dan membutuhkan saluran komunikasi aman kedua untuk mengirim kunci." },
+
+  // Materi 5 (5 soal)
+  { m: 5, q: "Operasi bit yang paling banyak digunakan pada algoritma kriptografi modern dan ekivalen dengan penjumlahan modulo 2 adalah...", opts: ["AND", "OR", "XOR (⊕)", "NOT"], ans: 2, exp: "Slide 2 & 9 Materi 5: Kriptografi modern beroperasi dalam mode bit dan operasi XOR (penjumlahan modulo 2) paling banyak digunakan." },
+  { m: 5, q: "Berapakah periode maksimum barisan bit yang dihasilkan oleh LFSR (Linear Feedback Shift Register) berukuran n-bit?", opts: ["2n", "2ⁿ", "2ⁿ − 1", "n² − 1"], ans: 2, exp: "Slide 28 & 32 Materi 5: Periode maksimum LFSR n-bit adalah 2ⁿ − 1 (karena state semua nol 00...0 tidak boleh dipakai; untuk 4-bit = 15 bit)." },
+  { m: 5, q: "Pada serangan keystream reuse attack (ciphertext-only) terhadap stream cipher, jika dua plainteks berbeda P₁ dan P₂ dienkripsi dengan keystream K yang sama, maka hasil C₁ ⊕ C₂ adalah...", opts: ["K (kunci langsung terungkap)", "0 (nol semua)", "P₁ ⊕ P₂ (kunci K saling meniadakan)", "P₁ ⊕ P₂ ⊕ K"], ans: 2, exp: "Slide 36 Materi 5: C₁ ⊕ C₂ = (P₁ ⊕ K) ⊕ (P₂ ⊕ K) = (P₁ ⊕ P₂) ⊕ (K ⊕ K) = P₁ ⊕ P₂." },
+  { m: 5, q: "Serangan pada stream cipher di mana penyerang membalik 1 bit pada cipherteks untuk mengubah tepat 1 bit pada plainteks hasil dekripsi tanpa perlu mengetahui kunci disebut...", opts: ["Exhaustive key search", "Flip-bit attack", "Known-plaintext attack", "Collision attack"], ans: 1, exp: "Slide 39–41 Materi 5: Flip-bit attack memanfaatkan sifat stream cipher bahwa 1 bit error pada C hanya mengubah 1 bit pada P, tanpa perlu tahu kunci (cukup tahu posisi)." },
+  { m: 5, q: "Mengapa stream cipher sangat cocok digunakan untuk mengenkripsi suara pada jaringan telepon mobile GSM?", opts: ["Karena membutuhkan padding bits yang besar", "Karena kesalahan 1 bit pada cipherteks hanya menghasilkan kesalahan 1 bit pada hasil dekripsi (tidak merambat)", "Karena menggunakan kunci publik RSA", "Karena ukuran bloknya selalu 128 bit"], ans: 1, exp: "Slide 42 Materi 5: Kesalahan 1 bit pada stream cipher tidak merambat ke bit lain sehingga cocok untuk aliran data kontinu seperti suara GSM." },
+
+  // Materi 6 (5 soal)
+  { m: 6, q: "Mode operasi block cipher yang cocok untuk mengenkripsi file yang diakses secara acak (seperti record basisdata) karena tiap blok independen adalah...", opts: ["ECB (Electronic Code Book)", "CBC (Cipher Block Chaining)", "CFB (Cipher Feedback)", "OFB (Output Feedback)"], ans: 0, exp: "Slide 14–15 Materi 6: Pada ECB tiap blok independen sehingga sembarang record database bisa dienkripsi/didekripsi secara acak." },
+  { m: 6, q: "Kelemahan serius mode ECB yang diilustrasikan dengan pesan 'Uang ditransfer lima satu juta rupiah' adalah...", opts: ["Kesalahan 1 bit merambat ke seluruh blok", "Membutuhkan IV yang sulit didistribusikan", "Blok plainteks yang sama menghasilkan cipherteks sama dan lawan dapat membuang/memanipulasi blok secara independen", "Tidak bisa menggunakan algoritma DES"], ans: 2, exp: "Slide 17–20 Materi 6: Karena independen, penyerang bisa membuang blok ke-8 & 9 ('li ma') sehingga hasil dekripsi tetap bermakna ('Uang ditransfer satu juta rupiah')." },
+  { m: 6, q: "Pada mode CBC (Cipher Block Chaining), apa fungsi dari IV (Initialization Vector / C₀)?", opts: ["Sebagai blok semu untuk di-XOR-kan dengan blok plainteks pertama (P₁)", "Sebagai kunci pengganti pada putaran terakhir", "Sebagai bit padding di akhir pesan", "Sebagai nilai hash untuk cek integritas"], ans: 0, exp: "Slide 24 Materi 6: Enkripsi blok pertama CBC memerlukan blok semu C₀ yang disebut IV (C₁ = E_K(P₁ ⊕ IV))." },
+  { m: 6, q: "Mode operasi block cipher yang mengatasi kelemahan CBC saat ukuran blok belum lengkap pada komunikasi data dengan mengenkripsi unit lebih kecil (misal 8-bit) layaknya stream cipher adalah...", opts: ["ECB", "CBC", "CFB (Cipher Feedback)", "Double DES"], ans: 2, exp: "Slide 33–34 Materi 6: CFB mengenkripsi unit n ≤ m bit (misal CFB 8-bit = 1 karakter) menggunakan antrian/shift register sehingga block cipher bekerja seperti stream cipher." },
+  { m: 6, q: "Mode operasi block cipher yang TIDAK memiliki penjalaran kesalahan (error 1 bit hanya merusak 1 bit yang bersangkutan) sehingga cocok untuk transmisi suara dan video adalah...", opts: ["ECB", "CBC", "CFB", "OFB (Output Feedback)"], ans: 3, exp: "Slide 42 Materi 6: Pada OFB, umpan balik berasal dari output enkripsi antrian (bukan cipherteks), sehingga tidak ada penjalaran error — cocok untuk transmisi analog terdigitasi (suara/video)." },
+
+  // Materi 7 (6 soal)
+  { m: 7, q: "Algoritma stream cipher RC4 (karya Ron Rivest, 1987) memproses data dalam ukuran...", opts: ["Bit per bit", "Byte per byte melalui 2 sub-proses KSA dan PRGA", "Blok 64-bit melalui 16 putaran", "Blok 128-bit melalui matriks state 4×4"], ans: 1, exp: "Slide 5 Materi 7: RC4 memproses data dalam ukuran byte (bukan bit), menggunakan larik permutasi S[0..255] lewat sub-proses KSA dan PRGA." },
+  { m: 7, q: "Pada algoritma A5 (GSM), terdapat 3 buah LFSR dengan panjang masing-masing...", opts: ["16, 16, dan 32 bit", "19, 22, dan 23 bit (total 64 bit)", "20, 20, dan 24 bit", "8, 10, dan 10 bit"], ans: 1, exp: "Slide 16 & 18 Materi 7: A5 terdiri dari 3 LFSR: R1 (19 bit, clock bit 8), R2 (22 bit, clock bit 10), dan R3 (23 bit, clock bit 10), total 64 bit." },
+  { m: 7, q: "Pada algoritma DES, berapa panjang blok pesan, panjang kunci eksternal, dan panjang kunci efektif yang benar-benar dipakai?", opts: ["Blok 64 bit, kunci eksternal 64 bit, kunci efektif 56 bit (8 bit paritas dibuang)", "Blok 128 bit, kunci eksternal 128 bit, kunci efektif 112 bit", "Blok 64 bit, kunci eksternal 128 bit, kunci efektif 64 bit", "Blok 56 bit, kunci eksternal 64 bit, kunci efektif 48 bit"], ans: 0, exp: "Slide 25 & 33 Materi 7: DES bekerja pada blok 64 bit, kunci eksternal 64 bit tetapi hanya 56 bit yang dipakai (8 bit paritas tidak digunakan)." },
+  { m: 7, q: "Pada AES (Rijndael), manakah tahapan yang TIDAK dilakukan pada putaran terakhir (Final Round)?", opts: ["SubBytes", "ShiftRows", "MixColumns", "AddRoundKey"], ans: 2, exp: "Slide 42–43 Materi 7: Final round AES hanya terdiri dari SubBytes, ShiftRows, dan AddRoundKey (tanpa MixColumns)." },
+  { m: 7, q: "Berapakah jumlah putaran (Nr) masing-masing untuk AES-128, AES-192, dan AES-256?", opts: ["8, 10, dan 12 putaran", "10, 12, dan 14 putaran", "12, 16, dan 20 putaran", "16, 24, dan 32 putaran"], ans: 1, exp: "Slide 41 Materi 7: AES-128 = 10 putaran, AES-192 = 12 putaran, AES-256 = 14 putaran (semuanya blok 128 bit = 4 words)." },
+  { m: 7, q: "Manakah pernyataan yang BENAR tentang algoritma GOST (Uni Soviet, 1970) dibanding DES?", opts: ["GOST memakai kunci 56 bit dan 16 putaran", "GOST memakai blok 64 bit, kunci 256 bit, dan 32 putaran dengan penjadwalan kunci sederhana", "GOST adalah stream cipher berbasis 3 LFSR", "GOST memakai kunci 128 bit dan permutasi tak teratur"], ans: 1, exp: "Slide 51–54 Materi 7: GOST memakai blok 64 bit, kunci 256 bit (8×32 bit), 32 putaran (putaran 25–32 kuncinya dibalik K8..K1), dan geser sirkuler 11-bit." },
+
+  // Materi 8 (5 soal)
+  { m: 8, q: "Mengapa fungsi hash satu-arah TIDAK tepat disebut sebagai proses enkripsi?", opts: ["Karena outputnya terlalu pendek", "Karena hanya bisa digunakan untuk file gambar", "Karena bersifat irreversible (tidak dapat dikembalikan ke pesan semula) dan tidak menggunakan kunci", "Karena selalu menghasilkan kolisi"], ans: 2, exp: "Slide 7 Materi 8: Nilai hash tidak dapat ditransformasi balik menjadi pesan semula (irreversible) dan proses hashing tidak menggunakan kunci." },
+  { m: 8, q: "Sifat fungsi hash yang menyatakan bahwa untuk sembarang output y, sangat sukar menemukan input a sedemikian sehingga H(a) = y disebut...", opts: ["Collision resistance", "Preimage resistance", "Second preimage resistance", "Avalanche effect"], ans: 1, exp: "Slide 5 Materi 8: Preimage resistance = sukar menemukan input a dari output y; Second preimage = diketahui a, sukar cari b≠a dengan H(b)=H(a); Collision = sukar cari sembarang a≠b dengan H(a)=H(b)." },
+  { m: 8, q: "Pada langkah pertama pembuatan message digest di MD5 maupun SHA-1, pesan ditambahkan padding bits (1000...0) sehingga panjangnya kongruen dengan...", opts: ["512 (mod 1024)", "448 (mod 512)", "128 (mod 512)", "64 (mod 512)"], ans: 1, exp: "Slide 23 & 38 Materi 8: Padding membuat panjang pesan ≡ 448 (mod 512), lalu langkah 2 menambah 64 bit panjang pesan semula sehingga totalnya tepat kelipatan 512 bit." },
+  { m: 8, q: "Perbandingan yang TEPAT antara MD5 dan SHA-1 adalah...", opts: ["MD5 = 128 bit (4 buffer, 4 putaran); SHA-1 = 160 bit (5 buffer, 80 putaran)", "MD5 = 160 bit (5 buffer, 80 putaran); SHA-1 = 128 bit (4 buffer, 4 putaran)", "MD5 = 256 bit (4 buffer); SHA-1 = 512 bit (8 buffer)", "MD5 belum ditemukan kolisinya, sedangkan SHA-1 sudah"], ans: 0, exp: "Slide 20, 25, 33, 40–41 Materi 8: MD5 = 128 bit, 4 buffer (A–D), 4 putaran (kolisi Dobbertin 1996); SHA-1 = 160 bit, 5 buffer (A–E), 80 putaran (kolisi Wang dkk. 2005)." },
+  { m: 8, q: "Manakah di bawah ini yang merupakan nama lain dari fungsi hash karena kegunaannya mendeteksi perubahan pesan?", opts: ["Digital envelope", "Message Integrity Check (MIC) / Manipulation Detection Code (MDC) / Cryptographic checksum", "Initialization Vector (IV)", "Keystream Generator"], ans: 1, exp: "Slide 13 Materi 8: Fungsi hash dinamakan juga cryptographic checksum, MIC (Message Integrity Check), dan MDC (Manipulation Detection Code)." },
+
+  // Materi 9 (4 soal)
+  { m: 9, q: "Perbedaan mendasar antara steganografi dan kriptografi adalah...", opts: ["Steganografi menyembunyikan keberadaan (existence) pesan, sedangkan kriptografi menyembunyikan isi (content) pesan", "Steganografi lebih aman daripada kriptografi sehingga menggantikannya", "Kriptografi hanya untuk teks, steganografi hanya untuk gambar", "Steganografi tidak pernah menggunakan kunci"], ans: 0, exp: "Slide 19 Materi 9: Steganografi adalah pelengkap (bukan pengganti) kriptografi; steganografi menyembunyikan keberadaan pesan agar tak mencurigakan, kriptografi menyembunyikan isi pesan." },
+  { m: 9, q: "Sebuah citra 24-bit (RGB) berukuran 256 × 256 pixel digunakan sebagai cover-object dengan metode 1-bit LSB per byte. Berapa kapasitas maksimum data yang dapat disembunyikan?", opts: ["8.192 byte", "24.576 byte", "65.536 byte", "196.608 byte"], ans: 1, exp: "Slide 29 Materi 9: 256 × 256 = 65.536 pixel × 3 byte (RGB) = 196.608 byte. Tiap 1 byte simpan 1 bit → 196.608 / 8 = 24.576 byte." },
+  { m: 9, q: "Manakah pernyataan yang BENAR tentang perbedaan Steganografi dan Watermarking?", opts: ["Steganografi bersifat one-to-many, sedangkan watermarking bersifat point-to-point", "Pada steganografi media penampung tidak punya arti (meaningless) & butuh kapasitas besar; pada watermarking media penampung justru yang diproteksi & watermark harus sulit dihapus", "Watermarking tidak dapat digunakan pada video dan audio", "Steganografi selalu membutuhkan transformasi DCT"], ans: 1, exp: "Slide 43–44 Materi 9: Steganografi = point-to-point, large capacity, cover meaningless. Watermarking = one-to-many, hard to remove (robust), cover justru yang dilindungi." },
+  { m: 9, q: "Jenis image watermarking yang dirancang agar watermark tetap kokoh terhadap kompresi, cropping, dan resizing dengan disisipkan pada domain frekuensi (misalnya DCT) disebut...", opts: ["Fragile watermarking", "Robust watermarking", "Enhanced LSB", "Paper watermarking"], ans: 1, exp: "Slide 50–51 Materi 9: Robust watermarking disisipkan pada domain transform/frekuensi (seperti DCT) agar tahan manipulasi untuk perlindungan copyright; sedangkan Fragile watermarking di domain spasial untuk deteksi modifikasi (tamper proofing)." }
+];
+
+// ==================== DATA: 32 FLASHCARDS ====================
+const FLASHCARDS = [
+  { cat: "konsep", q: "Apa etimologi kata Cryptography & Steganography?", a: "<b>Cryptography:</b> kryptós (rahasia) + graphein (menulis) = <i>secret writing</i>.<br><b>Steganography:</b> steganos = tulisan tersembunyi (<i>covered writing</i>)." },
+  { cat: "konsep", q: "Sebutkan 4 Layanan Kriptografi!", a: "1. <b>Confidentiality</b> (Kerahasiaan)<br>2. <b>Data Integrity</b> (Integritas data)<br>3. <b>Authentication</b> (Otentikasi user & sumber)<br>4. <b>Non-repudiation</b> (Anti-penyangkalan)" },
+  { cat: "konsep", q: "Sebutkan 4 Komponen Cryptosystem!", a: "Algoritma kriptografi, Plainteks, Cipherteks, dan Kunci." },
+  { cat: "konsep", q: "Beda Algoritma Restricted vs Kriptografi Modern?", a: "<b>Restricted:</b> kerahasiaan ada di algoritmanya (tidak cocok lagi).<br><b>Modern:</b> algoritma bersifat publik, <b>kunci bersifat rahasia</b>." },
+  { cat: "konsep", q: "Contoh Algoritma Simetri vs Nirsimetri!", a: "<b>Simetri (K sama):</b> DES, AES/Rijndael, Blowfish, IDEA, GOST, A5, Serpent, RC2/4/5.<br><b>Nirsimetri (K_pub ≠ K_priv):</b> RSA, ElGamal, Rabin, Diffie-Hellman, DSA." },
+  { cat: "tokoh", q: "Siapa Al-Kindi & apa kontribusinya?", a: "Ilmuwan Arab Abad IX penulis <i>Risalah fi Istikhraj al-Mu'amma</i>. Penemu teknik <b>analisis frekuensi</b> dari perulangan huruf Al-Quran." },
+  { cat: "tokoh", q: "Siapa 4 kelompok pengguna kriptografi menurut David Kahn (The Codebreakers)?", a: "1. Militer (intelijen/mata-mata)<br>2. Korp diplomatik<br>3. <i>Diarist</i><br>4. <i>Lovers</i>" },
+  { cat: "tokoh", q: "Siapa pemecah pesan Queen Mary of Scotland & mesin PD II Nazi Jerman?", a: "Pesan Queen Mary dipecahkan <b>Thomas Phelippes</b>.<br>Mesin enkripsi Nazi Jerman PD II adalah <b>Enigma</b> (dipecahkan Sekutu)." },
+  { cat: "serangan", q: "Sebutkan 3 Kriteria Computationally Secure!", a: "1. Persamaan matematis terlalu kompleks untuk dipecahkan analitik.<br>2. <b>Biaya</b> pecahkan > nilai informasi.<br>3. <b>Waktu</b> pecahkan > masa berlaku kerahasiaan informasi." },
+  { cat: "serangan", q: "Sebutkan 3 Metode Penyadapan (Eavesdropping)!", a: "1. <b>Wiretapping</b> (kabel/hardware)<br>2. <b>Electromagnetic</b> (wireless/radio/microwave)<br>3. <b>Acoustic</b> (gelombang suara manusia)" },
+  { cat: "angka", q: "Berapa kunci default Caesar Cipher, ROT13, dan total kunci Caesar?", a: "Julius Caesar default: <b>k = 3</b>.<br>ROT13: <b>k = 13</b> (enkripsi = dekripsi).<br>Total ruang kunci: <b>26 kunci</b>." },
+  { cat: "konsep", q: "Rumus cepat Atbash Cipher (A=Z dibalik)?", a: "<code>C = 25 − P</code> (A↔Z, B↔Y, ..., M↔N). Enkripsi dan dekripsi identik!" },
+  { cat: "konsep", q: "Apa 4 jenis Cipher Substitusi?", a: "1. Monoalphabetic (Caesar, Atbash)<br>2. Homophonic (1-ke-banyak)<br>3. Polyalphabetic (Vigenère)<br>4. Polygram (Playfair)" },
+  { cat: "tokoh", q: "Siapa penemu & pemecah Vigenère Cipher?", a: "Digambarkan pertama oleh <b>Giovan Batista Belaso (1553)</b>, dipublikasikan <b>Blaise de Vigenère (1586)</b>, dipecahkan <b>Babbage & Kasiski</b>." },
+  { cat: "konsep", q: "Apa 3 Varian Vigenère Cipher?", a: "1. <b>Full Vigenère</b> (baris acak/permutasi)<br>2. <b>Auto-Key</b> (kunci + plainteks)<br>3. <b>Running-Key</b> (kunci teks panjang bermakna)" },
+  { cat: "angka", q: "Aturan Matriks & Huruf pada Playfair Cipher?", a: "Matriks <b>5×5 (25 huruf)</b> tanpa huruf <b>J</b> (diganti I). Enkripsi per <b>bigram</b> (2 huruf); kembar disisipi <b>Z</b>, ganjil ditambah <b>Z</b>." },
+  { cat: "tokoh", q: "Siapa penemu One-Time Pad (OTP) & mengapa disebut unbreakable?", a: "<b>Major Joseph Mauborgne (1917)</b>. Unbreakable karena kunci acak sepanjang pesan & sekali pakai → dekripsi bisa hasilkan banyak plainteks bermakna." },
+  { cat: "angka", q: "Berapa periode maksimum LFSR n-bit?", a: "<code>2ⁿ − 1</code> bit (state inisialisasi tidak boleh semua nol)." },
+  { cat: "serangan", q: "Sebutkan 3 Serangan pada Stream Cipher!", a: "1. <b>Known-plaintext:</b> <code>K = P ⊕ C</code><br>2. <b>Keystream reuse:</b> <code>C₁ ⊕ C₂ = P₁ ⊕ P₂</code><br>3. <b>Flip-bit attack:</b> balik 1 bit C ubah 1 bit P tanpa kunci." },
+  { cat: "konsep", q: "Kapan memilih ECB, CBC, CFB, atau OFB?", a: "<b>ECB:</b> akses acak (database)<br><b>CBC:</b> blok sama → cipher beda (pakai IV)<br><b>CFB:</b> blok belum lengkap/karakter<br><b>OFB:</b> suara/video (tanpa penjalaran error)" },
+  { cat: "tokoh", q: "Siapa pembuat RC4 & apa 2 sub-proses utamanya?", a: "<b>Ron Rivest (1987)</b> (nama non-resmi: <b>ARCFOUR</b>).<br>2 sub-proses: <b>KSA</b> (Key-Scheduling) & <b>PRGA</b> (Pseudo-Random Generation), proses per <b>byte</b>." },
+  { cat: "angka", q: "Spesifikasi algoritma A5 (GSM)?", a: "3 LFSR: <b>19 + 22 + 23 = 64 bit</b> (clock bit 8, 10, 10). Frame <b>228 bit</b> tiap 4,6 ms. Clock berdasarkan <b>majority bit</b>." },
+  { cat: "angka", q: "Spesifikasi algoritma DES (DEA)?", a: "IBM (1972) dari <b>Lucifer (Horst Feistel)</b>. Blok <b>64 bit</b>, kunci eksternal 64 bit (<b>efektif 56 bit</b>, 8 paritas), <b>16 putaran</b> (IP → 16× → IP⁻¹)." },
+  { cat: "angka", q: "Jumlah putaran AES-128, AES-192, AES-256 & pengecualian Final Round!", a: "<b>AES-128:</b> 10 putaran | <b>AES-192:</b> 12 | <b>AES-256:</b> 14.<br>Blok tetap 128 bit (state 4×4 byte). Final round <b>TANPA MixColumns</b>!" },
+  { cat: "angka", q: "Spesifikasi algoritma GOST & bedanya dengan DES?", a: "Uni Soviet (1970). Blok 64 bit, kunci <b>256 bit</b> (8×32 bit), <b>32 putaran</b> (putaran 25–32 kunci dibalik K8..K1), key schedule sederhana, geser sirkuler 11-bit." },
+  { cat: "konsep", q: "Mengapa Fungsi Hash bukan enkripsi?", a: "1. Bersifat satu arah / <b>irreversible</b> (tak bisa dikembalikan ke plainteks).<br>2. Proses hashing <b>tidak menggunakan kunci</b>." },
+  { cat: "serangan", q: "Apa 3 Sifat Keamanan Fungsi Hash?", a: "1. <b>Collision resistance:</b> sukar cari a≠b, H(a)=H(b)<br>2. <b>Preimage resistance:</b> dari y, sukar cari a<br>3. <b>Second preimage:</b> dari a, sukar cari b≠a dgn H(b)=H(a)" },
+  { cat: "angka", q: "Spesifikasi MD5 vs SHA-1?", a: "<b>MD5:</b> 128 bit, 4 buffer (A–D), 4 putaran, kolisi Dobbertin (1996).<br><b>SHA-1:</b> 160 bit, 5 buffer (A–E), 80 putaran, kolisi Wang dkk. (2005)." },
+  { cat: "angka", q: "Aturan Padding pada MD5 & SHA-1?", a: "Tambah <code>1000...0</code> hingga panjang ≡ <b>448 (mod 512)</b>, lalu tambah <b>64 bit</b> panjang pesan semula → total kelipatan <b>512 bit</b>." },
+  { cat: "konsep", q: "Sebutkan 3 Kriteria Steganografi Bagus!", a: "1. <b>Imperceptible</b> (tak terpersepsi)<br>2. <b>Fidelity</b> (mutu cover tak jauh berubah)<br>3. <b>Recovery</b> (pesan bisa diekstrak kembali)" },
+  { cat: "angka", q: "Rumus Kapasitas LSB Citra 24-bit & contoh 256×256!", a: "<code>(W × H × 3) / 8</code> byte.<br>Contoh 256×256: <code>(65.536 × 3) / 8 = 24.576 byte</code>." },
+  { cat: "konsep", q: "Beda Fragile vs Robust Watermarking?", a: "<b>Fragile:</b> rusak jika diubah → integritas / <i>tamper proofing</i> (domain <b>spasial</b>).<br><b>Robust:</b> tahan crop/kompresi/resize → <i>copyright</i> (domain <b>frekuensi/DCT</b>)." }
+];
+
+// ==================== PERSISTENT STATE ====================
+const STORAGE_KEY = 'cryptovault_uas_v1';
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+  masteredMateri: [],
+  quizCorrectIds: [],
+  quizWrongIds: [],
+  cipherSolved: 0,
+  cipherStreak: 0,
+  flashMastered: [],
+  theme: 'dark'
+};
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateStatsUI();
+}
+
+function updateStatsUI() {
+  document.getElementById('statMateri').textContent = `${state.masteredMateri.length}/9`;
+  const totalAns = state.quizCorrectIds.length + state.quizWrongIds.length;
+  const acc = totalAns ? Math.round((state.quizCorrectIds.length / totalAns) * 100) : 0;
+  document.getElementById('statQuiz').textContent = `${acc}%`;
+  document.getElementById('statQuizCount').textContent = `${totalAns} dijawab`;
+  document.getElementById('statCipher').textContent = state.cipherSolved;
+  document.getElementById('statStreak').textContent = state.cipherStreak;
+  document.getElementById('statFlash').textContent = `${state.flashMastered.length}/${FLASHCARDS.length}`;
+
+  const retryBtn = document.getElementById('btnRetryWrong');
+  document.getElementById('wrongCount').textContent = state.quizWrongIds.length;
+  retryBtn.style.display = state.quizWrongIds.length > 0 ? 'inline-flex' : 'none';
+}
+
+// ==================== THEME & TABS ====================
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+}
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveState();
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ==================== SPRINT TIMER ====================
+let sprintTotal = 15 * 60;
+let sprintLeft = sprintTotal;
+let sprintRunning = false;
+let sprintInterval = null;
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function renderSprintTimer() {
+  const el = document.getElementById('timerDisplay');
+  el.textContent = formatTime(sprintLeft);
+  el.classList.remove('warn', 'done');
+  if (sprintLeft === 0) el.classList.add('done');
+  else if (sprintLeft <= 180) el.classList.add('warn');
+  document.getElementById('timerToggleBtn').textContent = sprintRunning ? 'Jeda' : 'Mulai';
+}
+
+function setSprint(mins) {
+  clearInterval(sprintInterval);
+  sprintRunning = false;
+  sprintTotal = mins * 60;
+  sprintLeft = sprintTotal;
+  renderSprintTimer();
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.6);
+  } catch (e) {}
+}
+
+function toggleTimer() {
+  if (sprintRunning) {
+    clearInterval(sprintInterval);
+    sprintRunning = false;
+  } else {
+    if (sprintLeft === 0) sprintLeft = sprintTotal;
+    sprintRunning = true;
+    sprintInterval = setInterval(() => {
+      sprintLeft--;
+      renderSprintTimer();
+      if (sprintLeft <= 0) {
+        clearInterval(sprintInterval);
+        sprintRunning = false;
+        renderSprintTimer();
+        playBeep();
+        alert('⏰ Waktu Sprint Belajar Selesai! Saatnya uji kemampuan di Simulasi UAS atau Arena Cipher.');
+      }
+    }, 1000);
+  }
+  renderSprintTimer();
+}
+
+function resetTimer() {
+  clearInterval(sprintInterval);
+  sprintRunning = false;
+  sprintLeft = sprintTotal;
+  renderSprintTimer();
+}
+
+// ==================== TAB 1: MATERI SPRINT ====================
+let openMateriIds = new Set([5, 6]);
+
+function renderMateriList() {
+  const q = (document.getElementById('materiSearch').value || '').trim().toLowerCase();
+  const wrap = document.getElementById('materiList');
+  wrap.innerHTML = '';
+
+  MATERI_DATA.forEach(item => {
+    const hay = (item.title + ' ' + item.summary.join(' ') + ' ' + item.tip).toLowerCase();
+    if (q && !hay.includes(q)) return;
+
+    const mastered = state.masteredMateri.includes(item.id);
+    const isOpen = q ? true : openMateriIds.has(item.id);
+    const pillClass = item.id >= 5 ? 'amber' : (item.id >= 3 ? 'purple' : 'cyan');
+
+    const div = document.createElement('div');
+    div.className = `materi-item ${mastered ? 'mastered' : ''} ${isOpen ? 'open' : ''}`;
+    div.innerHTML = `
+      <div class="materi-head" onclick="toggleMateri(${item.id})">
+        <div class="materi-head-left">
+          <div class="materi-num">${mastered ? '✓' : 'M' + item.id}</div>
+          <div>
+            <div style="font-weight:700; font-size:15px;">Materi ${item.id}: ${item.title}</div>
+            <span class="pill ${pillClass}" style="margin-top:3px;">${item.tag}</span>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn btn-xs ${mastered ? 'btn-success' : ''}" onclick="event.stopPropagation(); toggleMasterMateri(${item.id})">
+            ${mastered ? '✓ Paham' : 'Tandai Paham'}
+          </button>
+          <span style="color:var(--text-muted); font-size:13px;">${isOpen ? '▲' : '▼'}</span>
+        </div>
+      </div>
+      <div class="materi-body">
+        <ul>${item.summary.map(s => `<li>${s}</li>`).join('')}</ul>
+        <div class="callout">💡 <b>Tips UAS:</b> ${item.tip}</div>
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+
+  if (!wrap.children.length) {
+    wrap.innerHTML = `<div class="small-muted" style="text-align:center; padding:24px;">Tidak ditemukan materi dengan kata kunci "${q}".</div>`;
+  }
+}
+
+function toggleMateri(id) {
+  if (openMateriIds.has(id)) openMateriIds.delete(id);
+  else openMateriIds.add(id);
+  renderMateriList();
+}
+
+function expandAllMateri(open) {
+  if (open) MATERI_DATA.forEach(m => openMateriIds.add(m.id));
+  else openMateriIds.clear();
+  renderMateriList();
+}
+
+function toggleMasterMateri(id) {
+  const idx = state.masteredMateri.indexOf(id);
+  if (idx >= 0) state.masteredMateri.splice(idx, 1);
+  else state.masteredMateri.push(id);
+  saveState();
+  renderMateriList();
+}
+
+// ==================== TAB 2: BANK SOAL TEORI ====================
+let quizMode = 'practice'; // 'practice' | 'exam' | 'wrong'
+let quizFilter = 'all';
+let quizList = [];
+let quizIndex = 0;
+let quizAnswers = {}; // index -> chosen opt idx
+let examTimerSec = 20 * 60;
+let examTimerInt = null;
+
+function buildQuizFilters() {
+  const row = document.getElementById('quizFilterRow');
+  const filters = [
+    { id: 'all', lbl: 'Semua (45)' },
+    { id: '1-4', lbl: 'Pra-UTS (M1–4)' },
+    { id: '5-9', lbl: 'Pasca-UTS (M5–9)' },
+    ...Array.from({ length: 9 }, (_, i) => ({ id: String(i + 1), lbl: `M${i + 1}` }))
+  ];
+  row.innerHTML = filters.map(f =>
+    `<button class="chip ${quizFilter === f.id ? 'active' : ''}" onclick="setQuizFilter('${f.id}')">${f.lbl}</button>`
+  ).join('');
+}
+
+function setQuizFilter(f) {
+  quizFilter = f;
+  buildQuizFilters();
+  startQuizMode('practice');
+}
+
+function startQuizMode(mode) {
+  clearInterval(examTimerInt);
+  quizMode = mode;
+  quizAnswers = {};
+  quizIndex = 0;
+  document.getElementById('quizResult').style.display = 'none';
+  document.getElementById('quizBody').style.display = 'block';
+
+  const indexed = QUIZ_BANK.map((q, idx) => ({ ...q, _id: idx }));
+
+  if (mode === 'exam') {
+    quizList = [...indexed].sort(() => Math.random() - 0.5).slice(0, 20);
+    document.getElementById('quizFilterRow').style.display = 'none';
+    document.getElementById('examTimerPill').style.display = 'inline-flex';
+    document.getElementById('btnFinishExam').style.display = 'inline-flex';
+    examTimerSec = 20 * 60;
+    document.getElementById('examTimerPill').textContent = '⏱️ ' + formatTime(examTimerSec);
+    examTimerInt = setInterval(() => {
+      examTimerSec--;
+      document.getElementById('examTimerPill').textContent = '⏱️ ' + formatTime(examTimerSec);
+      if (examTimerSec <= 0) finishExam();
+    }, 1000);
+  } else if (mode === 'wrong') {
+    quizList = indexed.filter(q => state.quizWrongIds.includes(q._id));
+    if (!quizList.length) { startQuizMode('practice'); return; }
+    document.getElementById('quizFilterRow').style.display = 'none';
+    document.getElementById('examTimerPill').style.display = 'none';
+    document.getElementById('btnFinishExam').style.display = 'none';
+  } else {
+    document.getElementById('quizFilterRow').style.display = 'flex';
+    document.getElementById('examTimerPill').style.display = 'none';
+    document.getElementById('btnFinishExam').style.display = 'none';
+    quizList = indexed.filter(q => {
+      if (quizFilter === 'all') return true;
+      if (quizFilter === '1-4') return q.m <= 4;
+      if (quizFilter === '5-9') return q.m >= 5;
+      return String(q.m) === quizFilter;
+    });
+  }
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizList[quizIndex];
+  if (!q) return;
+  document.getElementById('qCounter').textContent = `Soal ${quizIndex + 1} / ${quizList.length}`;
+  document.getElementById('qTag').textContent = `Materi ${q.m}`;
+  document.getElementById('qProgress').style.width = `${((quizIndex + 1) / quizList.length) * 100}%`;
+  document.getElementById('qText').textContent = q.q;
+
+  const answered = quizAnswers[quizIndex] !== undefined;
+  const chosen = quizAnswers[quizIndex];
+  const letters = ['A', 'B', 'C', 'D'];
+
+  const optsWrap = document.getElementById('qOptions');
+  optsWrap.innerHTML = q.opts.map((opt, idx) => {
+    let cls = 'opt-btn';
+    if (quizMode === 'exam') {
+      if (chosen === idx) cls += ' selected';
+    } else if (answered) {
+      if (idx === q.ans) cls += ' correct';
+      else if (idx === chosen) cls += ' wrong';
+    }
+    const disabled = (quizMode !== 'exam' && answered) ? 'disabled' : '';
+    return `<button class="${cls}" ${disabled} onclick="chooseAnswer(${idx})"><span class="opt-key">${letters[idx]}</span><span>${opt}</span></button>`;
+  }).join('');
+
+  const expBox = document.getElementById('qExplain');
+  if (quizMode !== 'exam' && answered) {
+    const isRight = chosen === q.ans;
+    expBox.innerHTML = `<b>${isRight ? '✅ Benar!' : '❌ Kurang tepat.'}</b> ${q.exp}`;
+    expBox.classList.add('show');
+  } else {
+    expBox.classList.remove('show');
+  }
+
+  let scoreNow = 0;
+  if (quizMode !== 'exam') {
+    Object.keys(quizAnswers).forEach(k => { if (quizAnswers[k] === quizList[k].ans) scoreNow++; });
+    document.getElementById('qScoreLive').textContent = `Benar sesi ini: ${scoreNow}/${Object.keys(quizAnswers).length}`;
+  } else {
+    document.getElementById('qScoreLive').textContent = `Terjawab: ${Object.keys(quizAnswers).length}/${quizList.length}`;
+  }
+
+  document.getElementById('btnNextQ').textContent = quizIndex === quizList.length - 1 ? (quizMode === 'exam' ? 'Selesai →' : 'Lihat Ringkasan →') : 'Berikutnya →';
+}
+
+function chooseAnswer(idx) {
+  const q = quizList[quizIndex];
+  quizAnswers[quizIndex] = idx;
+
+  if (quizMode !== 'exam') {
+    const isRight = idx === q.ans;
+    state.quizCorrectIds = state.quizCorrectIds.filter(id => id !== q._id);
+    state.quizWrongIds = state.quizWrongIds.filter(id => id !== q._id);
+    if (isRight) state.quizCorrectIds.push(q._id);
+    else state.quizWrongIds.push(q._id);
+    saveState();
+  }
+  renderQuestion();
+}
+
+function prevQuestion() {
+  if (quizIndex > 0) { quizIndex--; renderQuestion(); }
+}
+
+function nextQuestion() {
+  if (quizIndex < quizList.length - 1) {
+    quizIndex++;
+    renderQuestion();
+  } else {
+    finishExam();
+  }
+}
+
+function getUpnvyGrade(score) {
+  if (score >= 85) return { huruf: 'A', harkat: '4,0', msg: 'Mantap! Kamu sudah siap tempur UAS! 🔥' };
+  if (score >= 80) return { huruf: 'B+', harkat: '3,5', msg: 'Keren banget! Tinggal poles sedikit lagi menuju A!' };
+  if (score >= 75) return { huruf: 'B', harkat: '3,0', msg: 'Bagus! Review soal yang salah agar naik ke A.' };
+  if (score >= 70) return { huruf: 'C+', harkat: '2,5', msg: 'Lumayan, yuk baca ulang Draf Sprint Materi 5–9!' };
+  if (score >= 60) return { huruf: 'C', harkat: '2,0', msg: 'Perlu review lagi di Flashcard & Draf Sprint.' };
+  if (score >= 50) return { huruf: 'D', harkat: '1,0', msg: 'Ayo pelajari lagi rangkuman Materi 1–9 sebelum UAS!' };
+  return { huruf: 'E', harkat: '0', msg: 'Jangan panik — buka Draf Sprint 15 menit lalu coba lagi!' };
+}
+
+function finishExam() {
+  clearInterval(examTimerInt);
+  let correct = 0;
+  const wrongDetails = [];
+  quizList.forEach((q, i) => {
+    const chosen = quizAnswers[i];
+    if (chosen === q.ans) {
+      correct++;
+      if (!state.quizCorrectIds.includes(q._id)) state.quizCorrectIds.push(q._id);
+      state.quizWrongIds = state.quizWrongIds.filter(id => id !== q._id);
+    } else {
+      if (!state.quizWrongIds.includes(q._id)) state.quizWrongIds.push(q._id);
+      state.quizCorrectIds = state.quizCorrectIds.filter(id => id !== q._id);
+      wrongDetails.push({ q, chosen });
+    }
+  });
+  saveState();
+
+  const pct = Math.round((correct / quizList.length) * 100);
+  const g = getUpnvyGrade(pct);
+
+  document.getElementById('quizBody').style.display = 'none';
+  const res = document.getElementById('quizResult');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <div class="grade-banner">
+      <div class="small-muted">HASIL ${quizMode === 'exam' ? 'SIMULASI UAS' : 'SESI LATIHAN'} (Standar Nilai UPNVY)</div>
+      <div class="grade-letter">${g.huruf}</div>
+      <div style="font-size:18px; font-weight:700;">Skor: ${pct} / 100 (${correct} benar dari ${quizList.length} soal) • Harkat ${g.harkat}</div>
+      <div class="small-muted mt-12">${g.msg}</div>
+      <div style="margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="startQuizMode('exam')">🎓 Simulasi UAS Baru</button>
+        <button class="btn" onclick="startQuizMode('practice')">📘 Kembali ke Latihan</button>
+      </div>
+    </div>
+    ${wrongDetails.length ? `
+      <div class="mt-12">
+        <h3 style="font-size:15px; margin-bottom:10px;">📌 Pembahasan Soal yang Masih Salah (${wrongDetails.length}):</h3>
+        ${wrongDetails.map(w => `
+          <div style="padding:12px 14px; border:1px solid var(--border); border-radius:12px; margin-bottom:10px; background:var(--bg-soft);">
+            <span class="pill purple">Materi ${w.q.m}</span>
+            <div style="font-weight:700; margin:6px 0;">${w.q.q}</div>
+            <div style="color:var(--accent-2); font-size:13px;"><b>Jawaban benar:</b> ${w.q.opts[w.q.ans]}</div>
+            <div class="small-muted" style="margin-top:4px;">${w.q.exp}</div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '<div class="callout" style="margin-top:14px; border-left-color:var(--accent-2); background:rgba(52,211,153,0.1);">🎉 Sempurna! Semua soal pada sesi ini dijawab benar!</div>'}
+  `;
+}
+
+// ==================== CRYPTO ENGINE ====================
+const cleanAZ = s => (s || '').toUpperCase().replace(/[^A-Z]/g, '');
+
+function caesarTransform(text, shift, mode = 'enc') {
+  const s = cleanAZ(text);
+  const k = ((parseInt(shift, 10) || 0) % 26 + 26) % 26;
+  const eff = mode === 'enc' ? k : (26 - k) % 26;
+  return [...s].map(ch => String.fromCharCode(((ch.charCodeAt(0) - 65 + eff) % 26) + 65)).join('');
+}
+
+function atbashTransform(text) {
+  const s = cleanAZ(text);
+  return [...s].map(ch => String.fromCharCode(65 + (25 - (ch.charCodeAt(0) - 65)))).join('');
+}
+
+function railFenceEncrypt(text, rails) {
+  const s = cleanAZ(text);
+  const k = Math.max(2, Math.min(10, parseInt(rails, 10) || 3));
+  if (!s) return { out: '', grid: [] };
+  const grid = Array.from({ length: k }, () => Array(s.length).fill(''));
+  let r = 0, dir = 1;
+  for (let i = 0; i < s.length; i++) {
+    grid[r][i] = s[i];
+    if (r === 0) dir = 1;
+    else if (r === k - 1) dir = -1;
+    r += dir;
+  }
+  const out = grid.map(row => row.join('')).join('');
+  return { out, grid };
+}
+
+function railFenceDecrypt(cipher, rails) {
+  const s = cleanAZ(cipher);
+  const k = Math.max(2, Math.min(10, parseInt(rails, 10) || 3));
+  if (!s) return { out: '', grid: [] };
+  const pattern = Array.from({ length: k }, () => Array(s.length).fill(false));
+  let r = 0, dir = 1;
+  for (let i = 0; i < s.length; i++) {
+    pattern[r][i] = true;
+    if (r === 0) dir = 1;
+    else if (r === k - 1) dir = -1;
+    r += dir;
+  }
+  const grid = Array.from({ length: k }, () => Array(s.length).fill(''));
+  let idx = 0;
+  for (let row = 0; row < k; row++) {
+    for (let col = 0; col < s.length; col++) {
+      if (pattern[row][col]) grid[row][col] = s[idx++];
+    }
+  }
+  let out = '';
+  r = 0; dir = 1;
+  for (let i = 0; i < s.length; i++) {
+    out += grid[r][i];
+    if (r === 0) dir = 1;
+    else if (r === k - 1) dir = -1;
+    r += dir;
+  }
+  return { out, grid };
+}
+
+function vigenereTransform(text, key, mode = 'enc') {
+  const s = cleanAZ(text);
+  const k = cleanAZ(key) || 'KEY';
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const p = s.charCodeAt(i) - 65;
+    const kv = k.charCodeAt(i % k.length) - 65;
+    const val = mode === 'enc' ? (p + kv) % 26 : (p - kv + 26) % 26;
+    out += String.fromCharCode(val + 65);
+  }
+  return out;
+}
+
+function renderRailGridHTML(grid) {
+  if (!grid || !grid.length) return '';
+  return `<div class="rail-grid">
+    <div class="small-muted mb-10">Visualisasi Pola Zig-Zag Rail Fence (baca mendatar per baris untuk enkripsi / ikuti zig-zag untuk dekripsi):</div>
+    ${grid.map((row, ri) => `
+      <div class="rail-row">
+        <span class="rail-lbl">Rail ${ri + 1}</span>
+        ${row.map(ch => ch
+          ? `<span class="rail-cell r${ri % 4}">${ch}</span>`
+          : `<span class="rail-cell empty">·</span>`).join('')}
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+// ==================== TAB 3: ARENA ENKRIPSI & DEKRIPSI ====================
+const WORD_POOL = {
+  easy: ['UPNVY', 'SANDI', 'KUNCI', 'JOGJA', 'HASH', 'AMAN', 'CIPHER', 'BINER', 'BLOCK', 'RAHASIA'],
+  medium: ['KRIPTOGRAFI', 'ENKRIPSI', 'DEKRIPSI', 'KEAMANAN', 'STEGANO', 'INTEGRITAS', 'ALGORITMA', 'INFORMATIKA', 'OTENTIKASI'],
+  hard: ['KRIPTOGRAFIKLASIK', 'BELAJARKRIPTO', 'UPNVETERANJOGJA', 'DATAENCRYPTION', 'STEGANOGRAFI', 'INDONESIAMERDEKA']
+};
+const VIG_KEYS = ['KEY', 'UPN', 'JAYA', 'AMAN', 'SONY', 'CODE', 'KITA', 'ILMU'];
+
+let arenaCipherMode = 'mix';
+let currentProblem = null;
+
+function buildAlphaBar() {
+  const bar = document.getElementById('alphaBar');
+  let html = '';
+  for (let i = 0; i < 13; i++) {
+    const topChar = String.fromCharCode(65 + i);
+    const botIdx = 25 - i;
+    const botChar = String.fromCharCode(65 + botIdx);
+    html += `<div class="alpha-cell">
+      <span class="alpha-top">${topChar}</span>
+      <span class="alpha-idx">${i} ↔ ${botIdx}</span>
+      <span class="alpha-bot">${botChar}</span>
+    </div>`;
+  }
+  bar.innerHTML = html;
+}
+
+function toggleCheatTable() {
+  const el = document.getElementById('cheatTableWrap');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function setArenaCipher(mode, btn) {
+  arenaCipherMode = mode;
+  document.querySelectorAll('#cipherChips .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  generateArenaProblem();
+}
+
+function randItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function generateArenaProblem() {
+  const diff = document.getElementById('arenaDiff').value;
+  const opPref = document.getElementById('arenaOp').value;
+  const op = opPref === 'both' ? (Math.random() < 0.5 ? 'enc' : 'dec') : opPref;
+
+  const algos = ['caesar', 'atbash', 'railfence', 'vigenere'];
+  const algo = arenaCipherMode === 'mix' ? randItem(algos) : arenaCipherMode;
+  const plain = randItem(WORD_POOL[diff]);
+
+  let keyDesc = '', inputStr = '', expected = '', formula = '', meta = {};
+
+  if (algo === 'caesar') {
+    const k = Math.random() < 0.2 ? 13 : (Math.floor(Math.random() * 11) + 2);
+    const cipher = caesarTransform(plain, k, 'enc');
+    keyDesc = k === 13 ? 'Kunci k = 13 (ROT13)' : `Kunci pergeseran k = ${k}`;
+    inputStr = op === 'enc' ? plain : cipher;
+    expected = op === 'enc' ? cipher : plain;
+    formula = op === 'enc' ? `Rumus Enkripsi: C = (P + ${k}) mod 26` : `Rumus Dekripsi: P = (C − ${k} + 26) mod 26`;
+    meta = { k };
+  } else if (algo === 'atbash') {
+    const cipher = atbashTransform(plain);
+    keyDesc = 'Aturan: A ↔ Z, B ↔ Y, ..., M ↔ N';
+    inputStr = op === 'enc' ? plain : cipher;
+    expected = op === 'enc' ? cipher : plain;
+    formula = 'Rumus Atbash (Enkripsi = Dekripsi): Hasil = 25 − Indeks Huruf';
+  } else if (algo === 'railfence') {
+    const k = diff === 'easy' ? 2 : (Math.random() < 0.7 ? 3 : 4);
+    const { out: cipher, grid } = railFenceEncrypt(plain, k);
+    keyDesc = `Jumlah baris (rail) k = ${k}`;
+    inputStr = op === 'enc' ? plain : cipher;
+    expected = op === 'enc' ? cipher : plain;
+    formula = op === 'enc'
+      ? `Tulis zig-zag pada ${k} baris, lalu baca mendatar dari Baris 1 ke Baris ${k}.`
+      : `Buat kerangka zig-zag ${k} baris (${plain.length} karakter), isi per baris, lalu baca zig-zag.`;
+    meta = { k, grid };
+  } else if (algo === 'vigenere') {
+    const key = randItem(VIG_KEYS);
+    const cipher = vigenereTransform(plain, key, 'enc');
+    keyDesc = `Kunci Kata = "${key}"`;
+    inputStr = op === 'enc' ? plain : cipher;
+    expected = op === 'enc' ? cipher : plain;
+    formula = op === 'enc' ? `Rumus: C_i = (P_i + K_i) mod 26 (ulangi kunci "${key}")` : `Rumus: P_i = (C_i − K_i + 26) mod 26`;
+    meta = { key };
+  } else if (algo === 'super') {
+    const kCaesar = Math.floor(Math.random() * 5) + 2;
+    const kRail = 3;
+    const step1 = caesarTransform(plain, kCaesar, 'enc');
+    const { out: cipher, grid } = railFenceEncrypt(step1, kRail);
+    keyDesc = `Tahap 1: Caesar (k=${kCaesar}) → Tahap 2: Rail Fence (k=${kRail})`;
+    inputStr = op === 'enc' ? plain : cipher;
+    expected = op === 'enc' ? cipher : plain;
+    formula = op === 'enc'
+      ? `Enkripsi berurutan: Caesar (k=${kCaesar}) dulu → lalu Rail Fence (k=${kRail}).`
+      : `Dekripsi urutan DIBALIK: Dekripsi Rail Fence (k=${kRail}) dulu → lalu Dekripsi Caesar (k=${kCaesar})!`;
+    meta = { kCaesar, kRail, step1, grid };
+  }
+
+  currentProblem = { algo, op, plain, inputStr, expected, keyDesc, formula, meta, solved: false };
+
+  const names = { caesar: 'CAESAR CIPHER', atbash: 'ATBASH CIPHER (A=Z)', railfence: 'RAIL FENCE CIPHER', vigenere: 'VIGENÈRE CIPHER', super: 'SUPER-ENKRIPSI' };
+  document.getElementById('arenaBadgeAlgo').textContent = names[algo];
+  document.getElementById('arenaBadgeOp').textContent = op === 'enc' ? '🔒 ENKRIPSI' : '🔓 DEKRIPSI';
+  document.getElementById('arenaBadgeOp').className = op === 'enc' ? 'pill amber' : 'pill green';
+  document.getElementById('arenaBadgeKey').textContent = keyDesc;
+  document.getElementById('arenaPromptLabel').textContent = op === 'enc'
+    ? 'Enkripsikan plainteks berikut menjadi cipherteks:'
+    : 'Dekripsikan cipherteks berikut kembali ke plainteks:';
+  document.getElementById('arenaInputText').textContent = inputStr;
+  document.getElementById('arenaFormulaHint').textContent = formula;
+
+  document.getElementById('arenaAnswer').value = '';
+  document.getElementById('arenaFeedback').classList.remove('show');
+  document.getElementById('arenaSteps').innerHTML = '';
+}
+
+function checkArenaAnswer() {
+  if (!currentProblem) return;
+  const userAns = cleanAZ(document.getElementById('arenaAnswer').value);
+  const fb = document.getElementById('arenaFeedback');
+  if (!userAns) {
+    fb.innerHTML = '⚠️ Ketik jawabanmu terlebih dahulu.';
+    fb.classList.add('show');
+    return;
+  }
+
+  if (userAns === currentProblem.expected) {
+    if (!currentProblem.solved) {
+      currentProblem.solved = true;
+      state.cipherSolved++;
+      state.cipherStreak++;
+      saveState();
+    }
+    fb.innerHTML = `✅ <b>BENAR!</b> Jawaban: <code style="font-size:15px;">${currentProblem.expected}</code> — Streak kamu sekarang <b>${state.cipherStreak}🔥</b>`;
+    fb.style.borderColor = 'var(--accent-2)';
+    fb.classList.add('show');
+    revealArenaSolution();
+  } else {
+    state.cipherStreak = 0;
+    saveState();
+    fb.innerHTML = `❌ <b>Belum tepat.</b> Jawabanmu: <code>${userAns}</code>. Coba cek lagi perhitungan per huruf atau klik <b>Lihat Langkah</b>.`;
+    fb.style.borderColor = 'var(--danger)';
+    fb.classList.add('show');
+  }
+}
+
+function revealArenaSolution() {
+  if (!currentProblem) return;
+  const p = currentProblem;
+  const wrap = document.getElementById('arenaSteps');
+  let html = `<div style="margin-top:14px; padding:14px; border-radius:12px; border:1px solid var(--border); background:var(--bg-soft);">
+    <div style="font-weight:700; margin-bottom:8px;">📝 Langkah Penyelesaian — Jawaban Benar: <span style="color:var(--accent-2); font-family:var(--font-mono);">${p.expected}</span></div>`;
+
+  if (p.algo === 'caesar') {
+    const sign = p.op === 'enc' ? '+' : '−';
+    html += `<div class="step-grid">` + [...p.inputStr].map((ch, i) => {
+      const idx = ch.charCodeAt(0) - 65;
+      const outCh = p.expected[i];
+      const outIdx = outCh.charCodeAt(0) - 65;
+      return `<div class="step-tile"><b>${ch}</b>(${idx})<br><span style="color:var(--text-dim); font-size:10.5px;">${sign}${p.meta.k}</span><br><b style="color:var(--accent-2);">${outCh}</b>(${outIdx})</div>`;
+    }).join('') + `</div>`;
+  } else if (p.algo === 'atbash') {
+    html += `<div class="step-grid">` + [...p.inputStr].map((ch, i) => {
+      const idx = ch.charCodeAt(0) - 65;
+      const outCh = p.expected[i];
+      return `<div class="step-tile"><b>${ch}</b>(${idx})<br><span style="color:var(--text-dim); font-size:10.5px;">25−${idx}</span><br><b style="color:var(--accent-2);">${outCh}</b>(${25 - idx})</div>`;
+    }).join('') + `</div>`;
+  } else if (p.algo === 'railfence') {
+    html += renderRailGridHTML(p.meta.grid);
+  } else if (p.algo === 'vigenere') {
+    const key = p.meta.key;
+    const sign = p.op === 'enc' ? '+' : '−';
+    html += `<div class="step-grid">` + [...p.inputStr].map((ch, i) => {
+      const idx = ch.charCodeAt(0) - 65;
+      const kCh = key[i % key.length];
+      const kIdx = kCh.charCodeAt(0) - 65;
+      const outCh = p.expected[i];
+      const outIdx = outCh.charCodeAt(0) - 65;
+      return `<div class="step-tile"><b>${ch}</b>(${idx})<br><span style="color:var(--accent-3); font-size:10.5px;">${sign}${kCh}(${kIdx})</span><br><b style="color:var(--accent-2);">${outCh}</b>(${outIdx})</div>`;
+    }).join('') + `</div>`;
+  } else if (p.algo === 'super') {
+    if (p.op === 'enc') {
+      html += `<div class="small-muted"><b>Tahap 1 (Caesar k=${p.meta.kCaesar}):</b> <code>${p.plain}</code> → <code style="color:var(--accent);">${p.meta.step1}</code></div>`;
+      html += `<div class="small-muted" style="margin-top:6px;"><b>Tahap 2 (Rail Fence k=${p.meta.kRail}):</b> <code>${p.meta.step1}</code> → <code style="color:var(--accent-2);">${p.expected}</code></div>`;
+    } else {
+      html += `<div class="small-muted"><b>Tahap 1 (Dekripsi Rail Fence k=${p.meta.kRail}):</b> <code>${p.inputStr}</code> → <code style="color:var(--accent);">${p.meta.step1}</code></div>`;
+      html += `<div class="small-muted" style="margin-top:6px;"><b>Tahap 2 (Dekripsi Caesar k=${p.meta.kCaesar}):</b> <code>${p.meta.step1}</code> → <code style="color:var(--accent-2);">${p.expected}</code></div>`;
+    }
+    html += renderRailGridHTML(p.meta.grid);
+  }
+
+  html += `</div>`;
+  wrap.innerHTML = html;
+}
+
+// ==================== TAB 4: FLASHCARDS ====================
+let fcFilter = 'all';
+let fcDeck = FLASHCARDS.map((c, i) => ({ ...c, _id: i }));
+let fcIdx = 0;
+
+function filterFlash(cat, btn) {
+  fcFilter = cat;
+  document.querySelectorAll('#fcChips .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  fcDeck = FLASHCARDS.map((c, i) => ({ ...c, _id: i })).filter(c => cat === 'all' || c.cat === cat);
+  fcIdx = 0;
+  renderFlashcard();
+}
+
+function shuffleFlashcards() {
+  fcDeck.sort(() => Math.random() - 0.5);
+  fcIdx = 0;
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  const c = fcDeck[fcIdx];
+  if (!c) return;
+  const card = document.getElementById('fcCard');
+  card.classList.remove('flipped');
+  document.getElementById('fcCounter').textContent = `Kartu ${fcIdx + 1} / ${fcDeck.length}`;
+  const catNames = { angka: 'Angka & Spesifikasi', tokoh: 'Tokoh & Sejarah', konsep: 'Konsep & Pembeda', serangan: 'Serangan & Keamanan' };
+  const mastered = state.flashMastered.includes(c._id);
+  document.getElementById('fcCat').textContent = `${catNames[c.cat]} ${mastered ? '• ✓ Hafal' : ''}`;
+  document.getElementById('fcFront').innerHTML = c.q;
+  document.getElementById('fcBack').innerHTML = c.a;
+}
+
+function flipFlashcard() {
+  document.getElementById('fcCard').classList.toggle('flipped');
+}
+
+function moveFlash(delta) {
+  fcIdx = (fcIdx + delta + fcDeck.length) % fcDeck.length;
+  renderFlashcard();
+}
+
+function markFlash(known) {
+  const c = fcDeck[fcIdx];
+  if (!c) return;
+  state.flashMastered = state.flashMastered.filter(id => id !== c._id);
+  if (known) state.flashMastered.push(c._id);
+  saveState();
+  moveFlash(1);
+}
+
+document.addEventListener('keydown', e => {
+  const flashActive = document.getElementById('panel-flash').classList.contains('active');
+  if (!flashActive) return;
+  if (e.code === 'Space') { e.preventDefault(); flipFlashcard(); }
+  else if (e.code === 'ArrowRight') moveFlash(1);
+  else if (e.code === 'ArrowLeft') moveFlash(-1);
+});
+
+// ==================== TAB 5: LAB & KALKULATOR ====================
+function runLab() {
+  const algo = document.getElementById('labAlgo').value;
+  const mode = document.getElementById('labMode').value;
+  const text = document.getElementById('labText').value;
+  const keyWrap = document.getElementById('labKeyWrap');
+  const keyLabel = document.getElementById('labKeyLabel');
+  const keyInput = document.getElementById('labKey');
+  const outEl = document.getElementById('labOutput');
+  const visEl = document.getElementById('labVisual');
+  visEl.innerHTML = '';
+
+  if (algo === 'atbash') {
+    keyWrap.style.display = 'none';
+    outEl.textContent = atbashTransform(text) || '—';
+  } else {
+    keyWrap.style.display = 'block';
+    if (algo === 'caesar') {
+      keyLabel.textContent = 'Kunci Pergeseran (angka 0–25)';
+      outEl.textContent = caesarTransform(text, keyInput.value, mode) || '—';
+    } else if (algo === 'railfence') {
+      keyLabel.textContent = 'Jumlah Baris / Rail (2–10)';
+      const res = mode === 'enc' ? railFenceEncrypt(text, keyInput.value) : railFenceDecrypt(text, keyInput.value);
+      outEl.textContent = res.out || '—';
+      visEl.innerHTML = renderRailGridHTML(res.grid);
+    } else if (algo === 'vigenere') {
+      keyLabel.textContent = 'Kunci Kata (huruf A–Z)';
+      const kClean = cleanAZ(keyInput.value);
+      if (!kClean) { outEl.textContent = 'Masukkan kunci huruf (misal: KEY)'; return; }
+      outEl.textContent = vigenereTransform(text, kClean, mode) || '—';
+    }
+  }
+}
+
+function binToHex(bin) {
+  const padded = bin.padStart(Math.ceil(bin.length / 4) * 4, '0');
+  let hex = '';
+  for (let i = 0; i < padded.length; i += 4) {
+    hex += parseInt(padded.slice(i, i + 4), 2).toString(16).toUpperCase();
+  }
+  return hex;
+}
+
+function runXorLab() {
+  const p = (document.getElementById('xorP').value || '').replace(/[^01]/g, '');
+  const k = (document.getElementById('xorK').value || '').replace(/[^01]/g, '');
+  const out = document.getElementById('xorOut');
+  if (!p || !k) { out.innerHTML = 'Masukkan rangkaian bit 0 dan 1.'; return; }
+  let res = '';
+  for (let i = 0; i < p.length; i++) {
+    res += (p[i] === k[i % k.length]) ? '0' : '1';
+  }
+  const grouped = res.replace(/(.{4})/g, '$1 ').trim();
+  out.innerHTML = `
+    <div><b>P ⊕ K (Biner):</b> ${grouped}</div>
+    <div style="color:var(--accent); margin-top:4px;"><b>Hex P:</b> ${binToHex(p)} &nbsp;|&nbsp; <b>Hex K:</b> ${binToHex(k)} &nbsp;|&nbsp; <b>Hex Hasil:</b> ${binToHex(res)}</div>
+  `;
+}
+
+function runLsbLab() {
+  const w = Math.max(1, parseInt(document.getElementById('lsbW').value, 10) || 0);
+  const h = Math.max(1, parseInt(document.getElementById('lsbH').value, 10) || 0);
+  const px = w * h;
+  const bytesRgb = px * 3;
+  const capByte = Math.floor(bytesRgb / 8);
+  const capKB = (capByte / 1024).toFixed(2);
+  document.getElementById('lsbOut').innerHTML = `
+    <div>Total Pixel: <b>${px.toLocaleString('id-ID')} px</b></div>
+    <div>Total Byte RGB (×3): <b>${bytesRgb.toLocaleString('id-ID')} byte</b></div>
+    <div style="color:var(--accent); margin-top:4px;">Kapasitas Pesan (÷8): <b>${capByte.toLocaleString('id-ID')} byte</b> (${capKB} KB)</div>
+  `;
+}
+
+// ==================== INIT ====================
+applyTheme();
+updateStatsUI();
+renderSprintTimer();
+renderMateriList();
+buildQuizFilters();
+startQuizMode('practice');
+buildAlphaBar();
+generateArenaProblem();
+renderFlashcard();
+runLab();
+runXorLab();
+runLsbLab();
+</script>
+</body>
+</html>
